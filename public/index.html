@@ -139,7 +139,7 @@ Durante todo o verão, a cigarra passou os dias cantando, enquanto a formiga tra
 <p class="hint">A IA não respondeu? Use "Copiar prompt" e cole no Claude ou no ChatGPT.</p>
 </form>
 </main>
-<p class="band foot">Protótipo para validação. O texto da atividade é enviado à API do Claude (Anthropic) para gerar a adaptação e não é guardado por este site. Revise sempre a atividade antes de aplicar; ela não substitui o trabalho do AEE nem o plano individual do aluno. O exemplo inicial foi escrito à mão para demonstração.</p>
+<p class="band foot">Protótipo para validação. O texto da atividade é enviado a um serviço de IA (via OpenRouter) para gerar a adaptação e não é guardado por este site. Revise sempre a atividade antes de aplicar; ela não substitui o trabalho do AEE nem o plano individual do aluno. O exemplo inicial foi escrito à mão para demonstração.</p>
 
 <script type="module">
 import {buildPrompt,limparCampos} from './prompt.js';
@@ -212,7 +212,7 @@ $('copy').addEventListener('click',()=>copy(asText(cur),'Atividade copiada. Cole
 $('cp').addEventListener('click',()=>copy(buildPrompt(limparCampos(campos())),'Prompt copiado. Cole no Claude ou no ChatGPT.'));
 
 let ctl=null,tick=null;
-const ERROS={codigo_invalido:'Código de acesso inválido. Peça o código a quem te enviou o link.',limite:'Muitos pedidos seguidos. Espere um minuto e tente de novo.',recusado:'A IA não quis adaptar esta atividade. Revise o texto e tente de novo.',campos_faltando:'Preencha a atividade e escolha pelo menos um perfil.',servidor_sem_chave:'O servidor ainda não foi configurado (falta a chave da API).'};
+const ERROS={codigo_invalido:'Código de acesso inválido. Peça o código a quem te enviou o link.',limite:'Muitos pedidos seguidos. Espere um minuto e tente de novo.',recusado:'A IA não quis adaptar esta atividade. Revise o texto e tente de novo.',campos_faltando:'Preencha a atividade e escolha pelo menos um perfil.',servidor_sem_chave:'O servidor ainda não foi configurado (falta a chave da API).',sem_creditos:'Os créditos de IA do site acabaram. Avise quem te enviou o link.',resposta_longa:'A atividade ficou longa demais para adaptar de uma vez. Tente dividir em partes.'};
 try{$('codigo').value=localStorage.getItem('codigo')||''}catch(e){}
 function valid(v){return v&&typeof v==='object'&&Array.isArray(v.questoes)&&v.questoes.length}
 function busy(on){

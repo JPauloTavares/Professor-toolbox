@@ -3,7 +3,7 @@
 
 export const LIMITES = { atividade: 8000, campo: 400, lista: 10 };
 
-// Formato exigido da resposta (structured outputs da API do Claude).
+// Formato exigido da resposta (structured outputs via OpenRouter).
 export const SCHEMA = {
   type: "object",
   additionalProperties: false,
