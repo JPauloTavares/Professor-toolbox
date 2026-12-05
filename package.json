@@ -1,0 +1,14 @@
+{
+  "name": "adaptador-atividades",
+  "scripts": {
+    "dev": "wrangler pages dev"
+  },
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}
