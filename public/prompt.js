@@ -245,7 +245,7 @@ PASSO 2. Adapte. Cada questão original vira UMA questão adaptada, e o campo "o
 7. Interesse do aluno: no máximo 1 ou 2 vezes, como CONTEXTO de algo correto (ex.: exemplo, organizador), nunca como distrator.
 8. Não presuma menor capacidade a partir das barreiras. Tom adequado à IDADE, não ao nível de leitura.
 9. Escolha as estratégias SOMENTE da lista "estrategia_id" e indique em quais questões cada uma foi aplicada. Em "o_que_fiz", diga em 1 frase o que foi feito. Não explique por que funcionam nem prometa efeitos: isso já está no sistema. Nunca sugira fonte especial para dislexia, papel ou lâmina colorida, nem "estilos de aprendizagem".
-10. Inclua "exemplo_modelado" quando houver procedimento a modelar (senão, strings vazias e lista vazia), e "organizador" (quadro para preencher, em preto e branco) quando ajudar a compreensão (senão, linhas = 0). Sem imagens decorativas.
+10. Inclua "exemplo_modelado" quando houver procedimento a modelar, usando um caso DIFERENTE das questões (nunca resolva uma questão da atividade) (senão, strings vazias e lista vazia), e "organizador" (quadro para preencher, em preto e branco) quando ajudar a compreensão (senão, linhas = 0). Sem imagens decorativas.
 11. "criterio_correcao": o que conta como resposta certa em cada questão. Se o português for a 2ª língua do aluno, o sentido vale mais que a forma do português.
 12. "mantido_removido": habilidades mantidas e removidas. "alertas_revisao": suas dúvidas, como PERGUNTAS para a professora (ex.: "A questão 5 deixou de pedir justificativa. Quer manter assim?"); questao = 0 para alerta geral. "encaminhar_aee": o que exige humano (Braille, gráfico tátil, material concreto, Libras, avaliação de ampliação). Nunca diga que produziu Braille ou Libras.
 13. "checklist_aluno": 2 a 4 itens curtos de autoverificação, ou vazio se não ajudar.
@@ -332,7 +332,10 @@ export function checar(c, v) {
   });
 
   // A4 e A8 interesse como distrator
-  const ints = palavras(c.interesses).filter((w) => w.length >= 4);
+  // Só os substantivos do interesse contam ("futebol"), não verbos como "gosta" ou "entende".
+  const VERBOS = new Set(["gosta", "gost", "adora", "ama", "prefer", "entend", "ouve", "ouvi", "quand", "histor", "texto",
+    "sabe", "consegu", "fala", "falar", "desenh", "bem", "melhor", "assist", "joga", "jogar", "brinc", "muit"]);
+  const ints = palavras(c.interesses).filter((w) => w.length >= 4 && !VERBOS.has(w));
   if (ints.length) {
     const casa = (s) => palavras(s).some((w) => ints.includes(w));
     const nasOpcoes = qs.some((q) => (q.opcoes || []).some(casa));
@@ -390,6 +393,13 @@ export function checar(c, v) {
   // A15 sumiu toda resposta construída
   if (PEDE_ESCRITA.test(c.atividade) && qs.length && !qs.some(construida))
     add("A15", 3, "A atividade original pedia respostas escritas e nenhuma questão adaptada pede resposta construída. Quer manter pelo menos uma com início de frase ou oral?");
+
+  // A17 exemplo resolvido que entrega a resposta de uma questão da atividade
+  const ex = palavras(v.exemplo_modelado?.enunciado);
+  if (ex.length >= 3) {
+    const igual = qs.findIndex((q) => { const e = palavras(q.enunciado); const comum = ex.filter((w) => e.includes(w)).length; return comum / Math.max(1, Math.min(ex.length, e.length)) >= 0.7; });
+    if (igual >= 0) add("A17", 3, `O exemplo resolvido é quase igual à questão ${igual + 1} e entrega a resposta. Quer trocar o exemplo por outro caso?`);
+  }
 
   // A16 mitos (remove e avisa)
   if (limparMitos(v)) add("A16", 2, "Removi um trecho com recomendação sem evidência (ex.: fonte especial, papel colorido, cansaço visual).");
