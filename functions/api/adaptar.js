@@ -71,7 +71,7 @@ export async function onRequestPost({ request, env }) {
         models: modelos,
         max_tokens: 16000,
         // Modelos com raciocínio gastam o orçamento pensando; a tarefa não precisa de muito.
-        reasoning: { effort: "low", exclude: true },
+        reasoning: { enabled: false },
         temperature: 0.2,
         ...(modoTeste ? {} : { provider: { zdr: true, data_collection: "deny" } }),
         response_format: {
