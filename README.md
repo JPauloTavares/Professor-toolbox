@@ -8,22 +8,22 @@ e recebe uma versão adaptada pronta para imprimir, com notas explicando cada ad
 
 ## Publicar na Cloudflare Pages (grátis)
 
-1. Crie uma conta em https://dash.cloudflare.com e vá em **Workers & Pages → Create → Pages → Connect to Git**.
-2. Escolha este repositório. Configuração do build:
-   - Framework preset: **None**
-   - Build command: *(vazio)*
-   - Build output directory: `public`
-3. Em **Settings → Variables and Secrets** (ambiente Production), adicione:
-   - `OPENROUTER_API_KEY` — tipo **Secret**. Crie uma chave só para este site em https://openrouter.ai/settings/keys
-     e defina um **limite de crédito** nela, para o gasto nunca passar do que você quer.
-   - `MODELO` — opcional. Id do modelo no OpenRouter (padrão: `anthropic/claude-haiku-4.5`).
-     Copie o id exato da página do modelo em https://openrouter.ai/models
-   - `MODELOS_RESERVA` — opcional. Até 2 ids separados por vírgula, usados se o principal falhar.
-   - `CODIGO_ACESSO` — opcional, mas recomendado no piloto: só quem tiver o código consegue gerar adaptações.
-4. Faça um novo deploy (Deployments → Retry deployment) para as variáveis valerem.
-   Trocar o modelo depois é só mudar `MODELO` e fazer um novo deploy, sem mexer no código.
+O projeto `professor-toolbox` já existe na Cloudflare e o deploy é feito pelo GitHub Actions
+(`.github/workflows/deploy.yml`) a cada push na `main`, ou manualmente em Actions → Run workflow.
 
-Cada `git push` na branch principal publica automaticamente.
+Configuração única:
+
+1. **GitHub** → Settings → Secrets and variables → Actions → New repository secret:
+   `CLOUDFLARE_API_TOKEN` com um token da Cloudflare com *Account → Cloudflare Pages → Edit*.
+2. **Cloudflare** → Workers & Pages → professor-toolbox → Settings → Variables and Secrets (Production):
+   - `OPENROUTER_API_KEY` — tipo **Secret**. Crie uma chave só para este site em https://openrouter.ai/settings/keys
+     com **limite de crédito**.
+   - `CODIGO_ACESSO` — já cadastrado; troque quando quiser.
+   - `MODELO` — opcional. Id do modelo no OpenRouter (padrão: `anthropic/claude-haiku-4.5`), copiado de https://openrouter.ai/models
+   - `MODELOS_RESERVA` — opcional. Até 2 ids separados por vírgula, usados se o principal falhar.
+3. Depois de mudar variáveis, rode o workflow de novo (Actions → Deploy no Cloudflare Pages → Run workflow).
+
+Site: https://professor-toolbox.pages.dev
 
 ## Rodar localmente
 
