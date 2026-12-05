@@ -5,7 +5,10 @@
 //   MODELO             (opcional: id do modelo no OpenRouter, ex. "anthropic/claude-haiku-4.5")
 //   MODELOS_RESERVA    (opcional: ids separados por vírgula, usados se o principal falhar)
 //   CODIGO_ACESSO      (opcional: se definida, só quem souber o código consegue usar)
-import { buildPrompt, limparCampos, SCHEMA } from "../../public/prompt.js";
+//   ZDR                (opcional: "0" desliga a exigência de provedor sem retenção de dados;
+//                       modelos ":free" rodam sempre em "modo teste", sem essa garantia)
+// Privacidade: nada do conteúdo (atividade ou resposta) é registrado em log, só métricas.
+import { buildPrompt, checar, limparCampos, mascarar, SCHEMA } from "../../public/prompt.js";
 
 const MODELO_PADRAO = "anthropic/claude-haiku-4.5";
 
@@ -39,10 +42,20 @@ export async function onRequestPost({ request, env }) {
   } catch {
     return json({ erro: "pedido_invalido" }, 400);
   }
-  if (!campos.atividade || !campos.perfis.length) return json({ erro: "campos_faltando" }, 400);
+  if (!campos.atividade || !campos.avalia) return json({ erro: "campos_faltando" }, 400);
+
+  // A9: mascara CPF, e-mail, telefone e "nome: ..." antes de enviar ao modelo.
+  const m1 = mascarar(campos.atividade);
+  const m2 = mascarar(campos.interesses);
+  campos.atividade = m1.texto;
+  campos.interesses = m2.texto;
+  const mascarados = m1.mascarados + m2.mascarados;
 
   const principal = (env.MODELO || MODELO_PADRAO).trim();
   const reserva = (env.MODELOS_RESERVA || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const modelos = [principal, ...reserva].slice(0, 3);
+  // Modelos grátis em geral guardam ou usam os dados: ficam como "modo teste".
+  const modoTeste = env.ZDR === "0" || modelos.some((id) => id.endsWith(":free"));
 
   let r;
   try {
@@ -55,8 +68,10 @@ export async function onRequestPost({ request, env }) {
       },
       body: JSON.stringify({
         // "models" faz o OpenRouter tentar o próximo da lista se um falhar.
-        models: [principal, ...reserva].slice(0, 3),
-        max_tokens: 6000,
+        models: modelos,
+        max_tokens: 9000,
+        temperature: 0.2,
+        ...(modoTeste ? {} : { provider: { zdr: true, data_collection: "deny" } }),
         response_format: {
           type: "json_schema",
           json_schema: { name: "atividade_adaptada", strict: true, schema: SCHEMA },
@@ -75,6 +90,7 @@ export async function onRequestPost({ request, env }) {
     if (r.status === 401) return json({ erro: "servidor_sem_chave" }, 500);
     if (r.status === 402) return json({ erro: "sem_creditos" }, 502);
     if (r.status === 429) return json({ erro: "limite" }, 429);
+    if (r.status === 404 && !modoTeste) return json({ erro: "sem_provedor_privado" }, 502);
     return json({ erro: "falha_ia" }, 502);
   }
 
@@ -83,8 +99,9 @@ export async function onRequestPost({ request, env }) {
   try {
     const v = extrairJSON(String(escolha?.message?.content ?? ""));
     if (!valido(v)) throw new Error("formato inesperado");
-    console.log(`modelo=${corpo.model} tokens=${corpo.usage?.total_tokens ?? "?"}`);
-    return json(v);
+    const alertas = checar(campos, v);
+    console.log(`modelo=${corpo.model} tokens=${corpo.usage?.total_tokens ?? "?"} alertas=${alertas.map((a) => a.cod).join(",") || "-"}`);
+    return json({ ...v, _alertas: alertas, _modo: modoTeste ? "teste" : "privado", _mascarados: mascarados });
   } catch (error) {
     console.error(`Resposta inválida de ${corpo?.model}:`, error.message);
     return json({ erro: "falha_ia" }, 502);

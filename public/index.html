@@ -86,26 +86,106 @@ button[disabled]{opacity:.55;cursor:wait}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.sheet{padding:22px 16px 24px 52px;background-position:38px 0,0 18px;font-size:18px}.num{margin-left:-44px;width:30px;height:30px;line-height:30px;font-size:15px}.panel{padding:16px}}
 @media print{.top,#f,.bar,.notes,.foot{display:none}.grid{display:block}.sheet{box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+/* v2: barreiras, três folhas, alertas */
+fieldset{border:0;padding:0;margin:0}
+legend.l{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}
+legend{padding:0}
+.req{color:var(--red);font-weight:700}
+.chips.small .chip span{min-height:34px;padding:4px 12px;font-size:14px}
+.chips.atalho .chip span{border-style:dashed}
+.warn{margin:6px 0 0;font-size:14px;font-weight:700;color:var(--red)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{min-height:40px;padding:6px 14px;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.draft{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--red);margin:0 0 10px}
+.alerts{background:#fff7d6;color:#3d3200;border:1.5px solid #e0ad12;border-radius:12px;padding:12px 16px;margin:0 0 14px;font-size:16px}
+.alerts b{display:block;margin-bottom:4px}
+.alerts ol{margin:0;padding-left:20px}
+.mode{background:#fde8e8;color:#7a1d20;border:1.5px solid #f0b3b5;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.part{font:600 17px Lexend,sans-serif;margin:24px 0 0;border-top:2px solid #1b2030;padding-top:6px}
+.box{border:2px solid #1b2030;border-radius:10px;padding:4px 14px;margin:10px 0;font-size:17px}
+.box h4{font:600 16px Lexend,sans-serif;margin:4px 0 0}
+.box ol,.box ul{margin:0;padding-left:22px}
+.gl dt{font-weight:700;display:inline}
+.gl dd{display:inline;margin:0}
+.gl dd::after{content:"";display:block}
+table.org{width:100%;border-collapse:collapse;margin:8px 0;font-size:16px}
+table.org th,table.org td{border:2px solid #1b2030;padding:0 8px;height:44px;text-align:left}
+.who{display:inline-block;font-size:14px;line-height:22px;border:1.5px solid #1b2030;border-radius:6px;padding:0 6px;margin:2px 0}
+.ln{border-bottom:1.5px solid #555;height:34px}
+.ln.start{display:flex;align-items:flex-end;font-style:italic}
+.orig{white-space:pre-wrap;font-size:16px;line-height:26px;border-top:2px dashed #1b2030;margin-top:26px;padding-top:8px}
+.orig h4{font:600 16px Lexend,sans-serif;margin:0}
+.chk{list-style:none;padding:0;margin:4px 0}
+.chk li::before{content:"☐ ";font-size:20px}
+.ts{background:var(--paper);color:var(--paperink);border-radius:6px;box-shadow:0 10px 30px -12px rgba(20,30,70,.35);padding:24px 26px;font-size:16px;line-height:1.5}
+.ts h3{font-size:24px;margin:0 0 4px}
+.ts h4{font:600 17px Lexend,sans-serif;margin:20px 0 6px}
+.ts table{width:100%;border-collapse:collapse;font-size:15px}
+.ts th,.ts td{border:1px solid #c9cfdc;padding:6px 8px;text-align:left;vertical-align:top}
+.ts th{background:#f3f5fb}
+.pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.p-acomodacao{background:#e6f4ea;color:#185c2c}
+.p-modificacao{background:#fde8e8;color:#7a1d20}
+.p-enriquecimento{background:#e8eefc;color:#1c3a9e}
+.ev{font-size:13px;color:#4a5266}
+.blank{border-bottom:1.5px solid #555;height:30px}
+.inc{font-size:14px;display:flex;align-items:center;gap:6px}
+[hidden]{display:none!important}
+@media print{.alerts,.mode,.draft.screen{display:none}.sheet,.ts{box-shadow:none;padding:0}.sheet{background-image:none}.num{margin-left:0;background:none;color:#1b2030;border:2px solid #1b2030}.q,.box,table.org{break-inside:avoid}}
 </style>
 </head>
 <body>
 <header class="band top"><div class="in">
 <div><h1>Adaptador de atividades</h1>
-<p>Cole a atividade, descreva o perfil do aluno sem dizer o nome e receba uma versão adaptada pronta para imprimir, com notas para a professora.</p></div>
+<p>Cole a atividade, marque as barreiras que o aluno enfrenta e receba um rascunho adaptado para revisar: folha do aluno, folha da professora e registro de aplicação.</p></div>
 <span class="tag">Protótipo · educação inclusiva</span>
 </div></header>
 
 <main class="band grid">
 <section id="out" aria-live="polite">
-<div class="bar"><span class="badge" id="badge">Exemplo: TDAH + dislexia, 3º ano</span>
-<div class="btns" style="margin:0"><button type="button" id="copy">Copiar atividade</button></div></div>
-<article class="sheet" id="sheet"></article>
-<div class="notes" id="notes"></div>
+<div class="bar">
+<div class="tabs" role="tablist">
+<button type="button" role="tab" aria-selected="true" data-tab="aluno">Folha do aluno</button>
+<button type="button" role="tab" aria-selected="false" data-tab="prof">Folha da professora</button>
+<button type="button" role="tab" aria-selected="false" data-tab="reg">Registro de aplicação</button>
+</div>
+<div class="btns" style="margin:0"><button type="button" id="copy">Copiar</button><button type="button" id="print">Imprimir</button></div>
+</div>
+<p class="draft screen"><span id="badge">Exemplo feito à mão</span> · rascunho para revisão docente</p>
+<div id="mode" class="mode" hidden></div>
+<div id="alerts" class="alerts" hidden></div>
+<article class="sheet" id="tab-aluno"></article>
+<article class="ts" id="tab-prof" hidden></article>
+<article class="ts" id="tab-reg" hidden></article>
 </section>
 
 <form id="f" class="panel" autocomplete="off">
 <h2>Atividade e aluno</h2>
+
+<label class="l" for="serie">Série</label>
+<select id="serie"></select>
+
+<fieldset><legend class="l">O que a atividade avalia <span class="req">*</span></legend>
+<div class="chips small" id="avalia"></div></fieldset>
+
+<fieldset><legend class="l">Atalho por diagnóstico</legend>
+<div class="chips small atalho" id="atalhos"></div>
+<p class="hint">Só pré-marca as barreiras abaixo. O diagnóstico não é enviado à IA.</p></fieldset>
+
+<fieldset><legend class="l">Barreiras observadas</legend>
+<div class="chips small" id="barreiras"></div></fieldset>
+
+<label class="l" for="int">Pontos fortes e interesses</label>
+<input type="text" id="int" maxlength="200" value="Gosta de futebol. Entende bem quando ouve a história.">
+
+<div class="row">
+<div><label class="l" for="apoio">Apoio disponível na hora</label><select id="apoio"></select></div>
+<div><label class="l" for="obj">Objetivo</label><select id="obj"></select></div>
+</div>
+
 <label class="l" for="orig">Atividade original</label>
+<p class="warn">Não escreva nome, escola nem dados do aluno.</p>
 <textarea id="orig">A cigarra e a formiga
 
 Durante todo o verão, a cigarra passou os dias cantando, enquanto a formiga trabalhava sem parar, guardando comida para o inverno. Quando o frio chegou, a cigarra não tinha nada para comer. Foi então bater à porta da formiga e pedir ajuda.
@@ -115,19 +195,7 @@ Durante todo o verão, a cigarra passou os dias cantando, enquanto a formiga tra
 3. Por que a cigarra ficou sem comida no inverno?
 4. Qual é a moral da fábula? Escreva com suas palavras.
 5. Você concorda com a atitude da cigarra? Justifique sua resposta.</textarea>
-<div class="row">
-<div><label class="l" for="ano">Ano</label>
-<select id="ano"></select></div>
-<div><label class="l" for="apoio">Nível de apoio</label>
-<select id="apoio"><option>Leve</option><option selected>Moderado</option><option>Alto</option></select></div>
-</div>
-<label class="l" id="pl">Perfil do aluno</label>
-<div class="chips" id="perfis" role="group" aria-labelledby="pl"></div>
-<label class="l" for="obs">O que ajuda esse aluno</label>
-<input type="text" id="obs" value="Gosta de futebol. Perde o foco em textos longos. Lê devagar, mas entende bem quando ouve.">
-<p class="hint">Não escreva o nome do aluno nem detalhes do laudo além do necessário.</p>
-<label class="l" id="rl">Recursos desejados</label>
-<div class="chips" id="recursos" role="group" aria-labelledby="rl"></div>
+
 <div id="codbox" hidden><label class="l" for="codigo">Código de acesso</label>
 <input type="text" id="codigo" autocomplete="off"></div>
 <div class="btns">
@@ -139,104 +207,179 @@ Durante todo o verão, a cigarra passou os dias cantando, enquanto a formiga tra
 <p class="hint">A IA não respondeu? Use "Copiar prompt" e cole no Claude ou no ChatGPT.</p>
 </form>
 </main>
-<p class="band foot">Protótipo para validação. O texto da atividade é enviado a um serviço de IA (via OpenRouter) para gerar a adaptação e não é guardado por este site. Revise sempre a atividade antes de aplicar; ela não substitui o trabalho do AEE nem o plano individual do aluno. O exemplo inicial foi escrito à mão para demonstração.</p>
+<p class="band foot">Protótipo para validação. O resultado é um rascunho: revise sempre antes de aplicar. Ele não substitui o AEE nem o PEI. A atividade é enviada a um serviço de IA (via OpenRouter) e não é guardada por este site. <a href="privacidade.html">Política de privacidade</a>.</p>
 
 <script type="module">
-import {buildPrompt,limparCampos} from './prompt.js';
+import {buildPrompt,limparCampos,SERIES,AVALIA,APOIOS,OBJETIVOS,BARREIRAS,ATALHOS,CATALOGO,ENCAMINHAR_ROTULO} from './prompt.js';
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ANOS=['Educação infantil','1º ano','2º ano','3º ano','4º ano','5º ano','6º ano','7º ano','8º ano','9º ano','Ensino médio'];
-const PERFIS=['TEA','TDAH','Dislexia','Discalculia','Deficiência intelectual','Baixa visão','Altas habilidades'];
-const RECURSOS=['Enunciados curtos','Dividir em passos','Exemplo resolvido','Menos questões','Marcar em vez de escrever','Apoio visual','Resposta oral permitida'];
-const EX={titulo:'A cigarra e a formiga',objetivo:'Localizar informações no texto e compreender a moral da fábula.',orientacao_aluno:'Leia o texto devagar. Faça uma questão de cada vez. Marque o quadradinho quando terminar.',texto:['No verão, a cigarra só cantava.','A formiga trabalhava muito.','Ela guardava comida para o inverno.','O inverno chegou. Fez muito frio.','A cigarra não tinha comida.','Ela foi pedir ajuda à formiga.'],questoes:[
-{enunciado:'Quem está na história? Marque os 2 personagens.',passos:[],apoio:'Dica: procure no texto os nomes de bichos.',resposta_tipo:'marcar',opcoes:['Cigarra','Leão','Formiga','Coelho']},
-{enunciado:'O que a formiga fazia no verão?',passos:[],apoio:'',resposta_tipo:'marcar',opcoes:['Cantava o dia todo','Guardava comida','Dormia']},
-{enunciado:'Por que a cigarra ficou sem comida?',passos:['Leia de novo a 1ª frase do texto.','Pense: o que a cigarra fez no verão?','Complete: a cigarra ficou sem comida porque...'],apoio:'',resposta_tipo:'linhas',opcoes:[]},
-{enunciado:'A história ensina uma lição. Qual?',passos:[],apoio:'Pense no futebol: o time que treina antes do jogo chega mais preparado.',resposta_tipo:'marcar',opcoes:['É bom se preparar para o futuro.','É bom cantar o dia todo.']},
-{enunciado:'Você ajudaria a cigarra? Por quê?',passos:['Escolha: SIM ou NÃO.','Diga ou escreva um motivo.'],apoio:'Você pode responder falando. A professora escreve para você.',resposta_tipo:'linhas',opcoes:[]}],
-notas_professora:[
-{estrategia:'Texto em frases curtas, uma por linha',porque:'Reduz o esforço de decodificação na dislexia sem mudar a história.'},
-{estrategia:'Questões 1, 2 e 4 viraram de marcar',porque:'Avalia a compreensão sem exigir escrita longa, a maior barreira desse aluno.'},
-{estrategia:'Quadradinho para marcar ao concluir',porque:'Dá sensação de progresso e ajuda a manter o foco no TDAH.'},
-{estrategia:'Exemplo de futebol na questão 4',porque:'Usa o interesse do aluno para ligar a moral a algo concreto.'},
-{estrategia:'Resposta oral aceita na questão 5',porque:'Separa a avaliação do raciocínio da avaliação da escrita.'}],
-sugestoes_imagens:['Cigarra com violão ao lado do texto','Formiga carregando uma folha','Sol e floco de neve ao lado das frases de verão e inverno']};
+const opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${esc(k)}"${k===sel?' selected':''}>${esc(v)}</option>`).join('');
+const chips=(id,o,type,on=[])=>{$(id).innerHTML=Object.entries(o).map(([k,v])=>`<label class="chip"><input type="${type}" name="${id}" value="${esc(k)}"${on.includes(k)?' checked':''}><span>${esc(v)}</span></label>`).join('')};
 
-$('ano').innerHTML=ANOS.map(a=>`<option${a==='3º ano'?' selected':''}>${a}</option>`).join('');
-const chips=(id,list,on)=>{$(id).innerHTML=list.map((p,i)=>`<label class="chip"><input type="checkbox" id="${id}-${i}" value="${esc(p)}"${on.includes(p)?' checked':''}><span>${esc(p)}</span></label>`).join('')};
-chips('perfis',PERFIS,['TDAH','Dislexia']);
-chips('recursos',RECURSOS,['Enunciados curtos','Dividir em passos','Marcar em vez de escrever','Resposta oral permitida']);
+$('serie').innerHTML=Object.keys(SERIES).map(s=>`<option${s==='3º ano'?' selected':''}>${s}</option>`).join('');
+$('apoio').innerHTML=opts(APOIOS,'professora');
+$('obj').innerHTML=opts({turma:'Manter o da turma',pei:'Diferente, previsto no PEI'},'turma');
+chips('avalia',AVALIA,'radio');
+chips('atalhos',Object.fromEntries(Object.keys(ATALHOS).map(k=>[k,k])),'checkbox',['TDAH','Dislexia']);
+chips('barreiras',Object.fromEntries(Object.entries(BARREIRAS).map(([k,v])=>[k,v.rotulo])),'checkbox',['atencao','leitura','escrita']);
 const picked=id=>[...$(id).querySelectorAll('input:checked')].map(i=>i.value);
+$('atalhos').addEventListener('change',e=>{
+  const marcar=ATALHOS[e.target.value]||[];
+  $('barreiras').querySelectorAll('input').forEach(i=>{if(marcar.includes(i.value))i.checked=e.target.checked});
+});
 
-let cur=EX;
-function renderSheet(d){
-  const qs=(d.questoes||[]).map((q,i)=>{
+const campos=()=>({atividade:$('orig').value,serie:$('serie').value,avalia:picked('avalia')[0]||'',barreiras:picked('barreiras'),interesses:$('int').value,apoio:$('apoio').value,objetivo:$('obj').value});
+
+// Exemplo escrito à mão, já no formato novo.
+const EX={analise_original:[{n:1,habilidade:'Localizar os personagens',tipo:'localizar'},{n:2,habilidade:'Localizar uma ação no texto',tipo:'localizar'},{n:3,habilidade:'Relacionar causa e consequência',tipo:'inferir'},{n:4,habilidade:'Explicar a moral com as próprias palavras',tipo:'produzir_texto'},{n:5,habilidade:'Opinar e justificar',tipo:'opinar_justificar'}],
+titulo:'A cigarra e a formiga',objetivo:'Localizar informações, relacionar causa e consequência e explicar a moral da fábula.',orientacao_aluno:'Vamos ler uma fábula e responder 5 perguntas, em 2 partes. Faça uma pergunta de cada vez. Marque o quadradinho quando terminar.',
+exemplo_modelado:{enunciado:'',resolucao:[]},
+texto:['Durante todo o verão, a cigarra passou os dias cantando.','Enquanto isso, a formiga trabalhava sem parar.','A formiga guardava comida para o inverno.','Quando o frio chegou, a cigarra não tinha nada para comer.','Então a cigarra foi bater à porta da formiga e pedir ajuda.'],
+glossario:[{palavra:'fábula',explicacao:'história curta com animais que ensina uma lição (a moral).'}],
+organizador:{titulo:'Quadro da história',colunas:['Personagem','O que fez no verão','O que aconteceu no inverno'],linhas:2},
+questoes:[
+{origem:1,parte:1,habilidade:'Localizar os personagens',mudanca:'acomodacao',quem_le:'professora_ou_colega',enunciado:'Marque os 2 personagens da história.',passos:['Releia as frases 1 e 2.'],apoio:'',resposta_tipo:'marcar',inicio_frase:'',opcoes:['A cigarra','A formiga','A abelha'],estrategias:['leitura_mediada','poucas_opcoes','pista_textual']},
+{origem:2,parte:1,habilidade:'Localizar uma ação no texto',mudanca:'acomodacao',quem_le:'professora_ou_colega',enunciado:'Marque o que a formiga fazia no verão.',passos:['Releia as frases 2 e 3.'],apoio:'',resposta_tipo:'marcar',inicio_frase:'',opcoes:['Cantava e guardava comida','Trabalhava e guardava comida','Dormia o dia todo'],estrategias:['pista_textual','poucas_opcoes']},
+{origem:3,parte:1,habilidade:'Relacionar causa e consequência',mudanca:'acomodacao',quem_le:'professora_ou_colega',enunciado:'Explique por que a cigarra ficou sem comida no inverno.',passos:['Releia a frase 1.','Complete o quadro da história.'],apoio:'',resposta_tipo:'linhas',inicio_frase:'A cigarra ficou sem comida porque...',opcoes:[],estrategias:['organizador_grafico','inicio_frase']},
+{origem:4,parte:2,habilidade:'Explicar a moral com as próprias palavras',mudanca:'acomodacao',quem_le:'professora_ou_colega',enunciado:'Diga com suas palavras o que a fábula ensina.',passos:['Olhe o quadro: o que cada uma fez no verão?'],apoio:'Pense num time de futebol que treina antes do campeonato.',resposta_tipo:'oral',inicio_frase:'',opcoes:[],estrategias:['resposta_oral_registrada','interesse_como_contexto']},
+{origem:5,parte:2,habilidade:'Opinar e justificar',mudanca:'acomodacao',quem_le:'professora_ou_colega',enunciado:'Você concorda com a atitude da cigarra? Explique por quê.',passos:['Escolha: concordo ou não concordo.','Dê um motivo usando a história.'],apoio:'',resposta_tipo:'linhas',inicio_frase:'Eu ______ com a cigarra porque...',opcoes:[],estrategias:['inicio_frase']}],
+checklist_aluno:['Respondi as 5 perguntas?','Usei a história para explicar?'],
+notas_professora:[
+{estrategia_id:'leitura_mediada',questoes:[1,2,3,4,5],o_que_fiz:'O texto e os enunciados são lidos pela professora ou por um colega.'},
+{estrategia_id:'divisao_em_partes',questoes:[1,2,3,4,5],o_que_fiz:'A atividade foi dividida em 2 partes.'},
+{estrategia_id:'organizador_grafico',questoes:[3,4],o_que_fiz:'Quadro da história para organizar causa e consequência.'},
+{estrategia_id:'inicio_frase',questoes:[3,5],o_que_fiz:'Início de frase para a justificativa escrita.'},
+{estrategia_id:'resposta_oral_registrada',questoes:[4],o_que_fiz:'A moral pode ser dita; a professora registra.'},
+{estrategia_id:'interesse_como_contexto',questoes:[4],o_que_fiz:'Futebol aparece só como exemplo de apoio, nunca como alternativa.'}],
+criterio_correcao:[{questao:1,o_que_conta:'Cigarra e formiga.'},{questao:2,o_que_conta:'Trabalhava e guardava comida.'},{questao:3,o_que_conta:'Relaciona ter só cantado no verão com não ter comida no inverno.'},{questao:4,o_que_conta:'Ideia de se preparar ou trabalhar antes para o futuro, em qualquer forma.'},{questao:5,o_que_conta:'Qualquer posição, desde que tenha um motivo ligado à história.'}],
+mantido_removido:{mantido:['Localizar','Relacionar causa e consequência','Explicar a moral','Opinar e justificar'],removido:[]},
+alertas_revisao:[{questao:4,pergunta:'A moral será respondida oralmente. Alguém poderá registrar a resposta na hora?'}],
+encaminhar_aee:[]};
+
+let cur=EX,curCampos=limparCampos(campos()),tab='aluno';
+const BADGE={acomodacao:'Acomodação',modificacao:'Modificação',enriquecimento:'Enriquecimento'};
+const QUEM={aluno:'O aluno lê',professora_ou_colega:'Alguém lê com você',a_combinar:'Leitura a combinar (intérprete)'};
+const baseOriginal=t=>{const i=String(t).search(/^\s*\d{1,2}\s*[.)\-–]\s+\S/m);return (i>0?t.slice(0,i):t).trim()};
+
+function folhaAluno(d,c){
+  const qs=d.questoes||[];
+  const partes=new Set(qs.map(q=>q.parte||1)).size;
+  let parteAtual=null,html='';
+  const ex=d.exemplo_modelado&&d.exemplo_modelado.enunciado?`<div class="box"><h4>Exemplo resolvido</h4><p style="margin:0">${esc(d.exemplo_modelado.enunciado)}</p><ol>${(d.exemplo_modelado.resolucao||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`:'';
+  const txt=(d.texto||[]).length?`<ol class="txt">${d.texto.map((s,i)=>`<li><small>${i+1}.</small> ${esc(s)}</li>`).join('')}</ol>`:'';
+  const gl=(d.glossario||[]).length?`<div class="box gl"><h4>Palavras da história</h4><dl style="margin:0">${d.glossario.map(g=>`<dt>${esc(g.palavra)}:</dt> <dd>${esc(g.explicacao)}</dd>`).join('')}</dl></div>`:'';
+  const o=d.organizador;
+  const linha='<tr>'+((o&&o.colunas)||[]).map(()=>'<td></td>').join('')+'</tr>';
+  const org=o&&o.linhas>0&&(o.colunas||[]).length?`<h4 style="font:600 17px Lexend,sans-serif;margin:16px 0 0">${esc(o.titulo)}</h4><table class="org"><tr>${o.colunas.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${linha.repeat(Math.min(o.linhas,8))}</table>`:'';
+  qs.forEach((q,i)=>{
+    if(partes>1&&q.parte!==parteAtual){parteAtual=q.parte;html+=`<p class="part">Parte ${q.parte} de ${partes}</p>`}
     const steps=(q.passos||[]).length?`<ol class="steps">${q.passos.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'';
     const tip=q.apoio?`<div class="tip">${esc(q.apoio)}</div>`:'';
-    const t=q.resposta_tipo;
+    const who=q.quem_le!=='aluno'?`<span class="who">${esc(QUEM[q.quem_le]||'')}</span>`:'';
     let ans='';
-    if((t==='marcar'||t==='ligar')&&(q.opcoes||[]).length)ans=`<ul class="opts">${q.opcoes.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`;
-    else if(t==='desenho')ans='<div class="draw" aria-label="Espaço para desenhar"></div>';
-    else ans='<div class="lines" aria-label="Linhas para responder"></div>';
-    return `<div class="q"><div class="qh"><span class="num">${i+1}</span><p>${esc(q.enunciado)}</p><span class="done" aria-hidden="true"></span></div>${steps}${tip}${ans}</div>`;
-  }).join('');
-  const txt=(d.texto||[]).length?`<ul class="txt">${d.texto.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:'';
-  $('sheet').innerHTML=`<div class="head"><span>Nome: ____________________</span><span>Data: ___/___</span></div><h3>${esc(d.titulo)}</h3><p class="ori">${esc(d.orientacao_aluno)}</p>${txt}${qs}`;
-  const ns=(d.notas_professora||[]).map(n=>`<li><b>${esc(n.estrategia)}</b><span>${esc(n.porque)}</span></li>`).join('');
-  const im=(d.sugestoes_imagens||[]).length?`<p class="img"><b>Imagens sugeridas:</b> ${d.sugestoes_imagens.map(esc).join('; ')}.</p>`:'';
-  $('notes').innerHTML=`<h2>Notas para a professora</h2>${d.objetivo?`<p class="obj">Objetivo mantido: ${esc(d.objetivo)}</p>`:''}<ul class="nl">${ns}</ul>${im}`;
-}
-renderSheet(EX);
-
-const campos=()=>({atividade:$('orig').value,ano:$('ano').value,apoio:$('apoio').value,perfis:picked('perfis'),observacoes:$('obs').value,recursos:picked('recursos')});
-
-function asText(d){
-  const L=[d.titulo,'',d.orientacao_aluno,''];
-  (d.texto||[]).forEach(s=>L.push(s));
-  if((d.texto||[]).length)L.push('');
-  (d.questoes||[]).forEach((q,i)=>{
-    L.push(`${i+1}. ${q.enunciado}`);
-    (q.passos||[]).forEach((s,j)=>L.push(`   ${j+1}) ${s}`));
-    if(q.apoio)L.push(`   Dica: ${q.apoio}`);
-    (q.opcoes||[]).forEach(o=>L.push(`   [ ] ${o}`));
-    if(q.resposta_tipo!=='marcar')L.push('   ________________________________','   ________________________________');
-    L.push('');
+    if(q.resposta_tipo==='marcar'&&(q.opcoes||[]).length)ans=`<ul class="opts">${q.opcoes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+    else if(q.resposta_tipo==='desenho')ans='<div class="draw" aria-label="Espaço para desenhar"></div>';
+    else if(q.resposta_tipo==='oral')ans=`<p style="margin:4px 0 0"><b>Resposta oral, registrada pela professora:</b></p><div class="ln"></div><div class="ln"></div>`;
+    else ans=(q.inicio_frase?`<div class="ln start">${esc(q.inicio_frase)}</div>`:'<div class="ln"></div>')+'<div class="ln"></div><div class="ln"></div>';
+    html+=`<div class="q"><div class="qh"><span class="num">${i+1}</span><p>${esc(q.enunciado)}</p><span class="done" aria-hidden="true"></span></div>${who}${steps}${tip}${ans}</div>`;
   });
-  return L.join('\n');
+  const chk=(d.checklist_aluno||[]).length?`<div class="box"><h4>Antes de entregar</h4><ul class="chk">${d.checklist_aluno.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:'';
+  const base=baseOriginal(c.atividade);
+  const orig=(d.texto||[]).length&&base?`<div class="orig" id="origbox"><h4>Texto original</h4>${esc(base)}</div>`:'';
+  return `<div class="head"><span>Nome: ____________________</span><span>Data: ___/___</span></div><h3>${esc(d.titulo)}</h3><p class="ori">${esc(d.orientacao_aluno)}</p>${ex}${txt}${gl}${org}${html}${chk}${orig}`;
 }
+
+function folhaProf(d,c){
+  const qs=d.questoes||[];
+  const an=(d.analise_original||[]).map(a=>`<tr><td>${a.n}</td><td>${esc(a.habilidade)}</td></tr>`).join('');
+  const confirma=c.avalia==='ia_sugere'?'<p><b>Confira:</b> você pediu que a IA sugerisse o que a atividade avalia.</p>':'';
+  const mud=qs.map((q,i)=>`<tr><td>${i+1}<br><small>(orig. ${q.origem})</small></td><td>${esc(q.habilidade)}</td><td><span class="pill p-${q.mudanca}">${BADGE[q.mudanca]||esc(q.mudanca)}</span></td><td>${esc({marcar:'Marcar',linhas:'Escrita',oral:'Oral',desenho:'Desenho'}[q.resposta_tipo]||q.resposta_tipo)}</td></tr>`).join('');
+  const est=(d.notas_professora||[]).map(n=>{const [nome,etq]=CATALOGO[n.estrategia_id]||[n.estrategia_id,''];
+    const dir=etq.startsWith('Direito')?'Direito de acessibilidade: observe e registre se ajudou.':`Evidência: ${esc(etq)}.`;
+    return `<tr><td><b>${esc(nome)}</b><br><span class="ev">${dir}</span></td><td>${(n.questoes||[]).join(', ')}</td><td>${esc(n.o_que_fiz)}</td></tr>`}).join('');
+  const cc=(d.criterio_correcao||[]).map(x=>`<tr><td>${x.questao}</td><td>${esc(x.o_que_conta)}</td></tr>`).join('');
+  const mr=d.mantido_removido||{mantido:[],removido:[]};
+  const aee=(d.encaminhar_aee||[]).length?`<h4>Encaminhar ao AEE</h4><ul>${d.encaminhar_aee.map(e=>`<li>${esc(ENCAMINHAR_ROTULO[e]||e)}</li>`).join('')}</ul><p class="ev">Esta ferramenta não produz Braille, Libras nem material tátil.</p>`:'';
+  return `<h3>Folha da professora</h3><p style="margin:0">${esc(d.objetivo)}</p>
+  <h4>O que a atividade original avalia</h4>${confirma}<table><tr><th>Questão</th><th>Habilidade</th></tr>${an}</table>
+  <h4>O que mudou em cada questão</h4><table><tr><th>Questão</th><th>Habilidade</th><th>Mudança</th><th>Resposta</th></tr>${mud}</table>
+  <p class="ev">Acomodação muda só o acesso. Modificação muda o que é avaliado e só deve ocorrer se prevista no PEI.</p>
+  <h4>Habilidades mantidas e retiradas</h4><p><b>Mantidas:</b> ${esc((mr.mantido||[]).join('; ')||'—')}<br><b>Retiradas:</b> ${esc((mr.removido||[]).join('; ')||'nenhuma')}</p>
+  <h4>Estratégias usadas</h4><table><tr><th>Estratégia</th><th>Questões</th><th>O que foi feito</th></tr>${est}</table>
+  <h4>Critério de correção</h4><table><tr><th>Questão</th><th>O que conta como certo</th></tr>${cc}</table>${aee}`;
+}
+
+function registro(d,c){
+  const bar=c.barreiras.map(b=>BARREIRAS[b].rotulo).join('; ')||'nenhuma marcada';
+  const est=[...new Set((d.notas_professora||[]).map(n=>(CATALOGO[n.estrategia_id]||[n.estrategia_id])[0]))].join('; ');
+  const conta=k=>(d.questoes||[]).filter(q=>q.mudanca===k).length;
+  const mods=(d.questoes||[]).map((q,i)=>q.mudanca==='modificacao'?i+1:0).filter(Boolean);
+  const row=(k,v)=>`<tr><th style="width:34%">${k}</th><td>${v}</td></tr>`;
+  const blank='<div class="blank"></div><div class="blank"></div>';
+  return `<h3>Registro de aplicação</h3><p class="ev">Para acompanhar o PEI e o AEE. Sem nome do aluno no sistema: preencha à mão.</p>
+  <table>${row('Data / responsável','____/____/______ · ______________________')}${row('Atividade',esc(d.titulo))}${row('Série',esc(c.serie))}
+  ${row('O que avalia',esc((d.analise_original||[]).map(a=>a.habilidade).join('; ')))}${row('Barreiras consideradas',esc(bar))}
+  ${row('Apoio disponível',esc(APOIOS[c.apoio]))}${row('Objetivo',esc(OBJETIVOS[c.objetivo]))}${row('Estratégias aplicadas',esc(est))}
+  ${row('Mudanças',`${conta('acomodacao')} acomodação · ${conta('modificacao')} modificação${mods.length?` (questões ${mods.join(', ')})`:''} · ${conta('enriquecimento')} enriquecimento`)}</table>
+  <h4>Como o aluno respondeu</h4>${blank}<h4>O que ajudou</h4>${blank}<h4>O que ajustar na próxima vez</h4>${blank}`;
+}
+
+function render(d,c){
+  $('tab-aluno').innerHTML=folhaAluno(d,c);
+  $('tab-prof').innerHTML=folhaProf(d,c);
+  $('tab-reg').innerHTML=registro(d,c);
+  const codigo=(d._alertas||[]).map(a=>a.pergunta);
+  const modelo=(d.alertas_revisao||[]).map(a=>a.pergunta);
+  const lista=[...codigo,...modelo].slice(0,3);
+  $('alerts').hidden=!lista.length;
+  $('alerts').innerHTML=lista.length?`<b>Antes de imprimir, confira:</b><ol>${lista.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>`:'';
+  const m=[];
+  if(d._modo==='teste')m.push('Modo teste: o modelo atual é gratuito e pode guardar o que for enviado. Não inclua nenhum dado que identifique o aluno.');
+  if(d._mascarados)m.push(`Removemos ${d._mascarados} dado(s) pessoal(is) (nome, CPF, telefone ou e-mail) antes de enviar.`);
+  $('mode').hidden=!m.length;$('mode').textContent=m.join(' ');
+}
+render(EX,curCampos);
+
+function show(t){tab=t;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['aluno','prof','reg'].forEach(k=>$('tab-'+k).hidden=k!==t)}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
 
 const msg=(t,err)=>{$('msg').textContent=t;$('msg').className=err?'err':''};
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);msg(ok)}catch(e){msg('Não consegui copiar. Selecione o texto e copie manualmente.',true)}}
-$('copy').addEventListener('click',()=>copy(asText(cur),'Atividade copiada. Cole no Word ou no Google Docs.'));
-$('cp').addEventListener('click',()=>copy(buildPrompt(limparCampos(campos())),'Prompt copiado. Cole no Claude ou no ChatGPT.'));
+$('copy').addEventListener('click',()=>copy($('tab-'+tab).innerText,'Copiado. Cole no Word ou no Google Docs.'));
+$('print').addEventListener('click',()=>window.print());
+$('cp').addEventListener('click',()=>{
+  const c=limparCampos(campos());
+  if(!c.avalia){msg('Marque o que a atividade avalia.',true);return}
+  copy(buildPrompt(c),'Prompt copiado. Cole no Claude ou no ChatGPT e peça a resposta em JSON.');
+});
 
 let ctl=null,tick=null;
-const ERROS={codigo_invalido:'Código de acesso inválido. Peça o código a quem te enviou o link.',limite:'Muitos pedidos seguidos. Espere um minuto e tente de novo.',recusado:'A IA não quis adaptar esta atividade. Revise o texto e tente de novo.',campos_faltando:'Preencha a atividade e escolha pelo menos um perfil.',servidor_sem_chave:'O servidor ainda não foi configurado (falta a chave da API).',sem_creditos:'Os créditos de IA do site acabaram. Avise quem te enviou o link.',resposta_longa:'A atividade ficou longa demais para adaptar de uma vez. Tente dividir em partes.'};
+const ERROS={codigo_invalido:'Código de acesso inválido. Peça o código a quem te enviou o link.',limite:'Muitos pedidos seguidos. Espere um minuto e tente de novo.',campos_faltando:'Cole a atividade e marque o que ela avalia.',servidor_sem_chave:'O servidor ainda não foi configurado (falta a chave da API).',sem_creditos:'Os créditos de IA do site acabaram. Avise quem te enviou o link.',resposta_longa:'A atividade ficou longa demais para adaptar de uma vez. Tente dividir em partes.',sem_provedor_privado:'O modelo configurado não tem provedor sem retenção de dados. Avise quem administra o site.'};
 try{$('codigo').value=localStorage.getItem('codigo')||''}catch(e){}
-function valid(v){return v&&typeof v==='object'&&Array.isArray(v.questoes)&&v.questoes.length}
 function busy(on){
-  $('go').disabled=on;$('cancel').hidden=!on;$('sheet').classList.toggle('busy',on);
+  $('go').disabled=on;$('cancel').hidden=!on;$('tab-aluno').classList.toggle('busy',on);
   clearInterval(tick);
-  if(on){const t0=Date.now();msg('Adaptando... 0 s');tick=setInterval(()=>msg(`Adaptando... ${Math.round((Date.now()-t0)/1000)} s (costuma levar de 15 a 40 s)`),1000)}
+  if(on){const t0=Date.now();msg('Adaptando... 0 s');tick=setInterval(()=>msg(`Adaptando... ${Math.round((Date.now()-t0)/1000)} s (costuma levar de 20 a 60 s)`),1000)}
 }
 $('cancel').addEventListener('click',()=>{if(ctl)ctl.abort()});
 
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
-  if(!$('orig').value.trim()){msg('Cole a atividade original primeiro.',true);return}
-  if(!picked('perfis').length){msg('Escolha pelo menos um perfil.',true);return}
+  const c=campos();
+  if(!c.atividade.trim()){msg('Cole a atividade original primeiro.',true);return}
+  if(!c.avalia){msg('Marque o que a atividade avalia.',true);$('avalia').scrollIntoView({block:'center'});return}
   ctl=new AbortController();busy(true);
   try{
     const cod=$('codigo').value.trim();
     try{localStorage.setItem('codigo',cod)}catch(e){}
-    const r=await fetch('/api/adaptar',{method:'POST',headers:{'content-type':'application/json','x-codigo-acesso':cod},body:JSON.stringify(campos()),signal:ctl.signal});
+    const r=await fetch('/api/adaptar',{method:'POST',headers:{'content-type':'application/json','x-codigo-acesso':cod},body:JSON.stringify(c),signal:ctl.signal});
     const v=await r.json().catch(()=>({}));
     if(!r.ok){if(v.erro==='codigo_invalido')$('codbox').hidden=false;throw {code:v.erro}}
-    if(!valid(v))throw new Error('formato');
-    cur=v;renderSheet(v);busy(false);
-    $('badge').textContent=`Adaptada agora: ${picked('perfis').join(' + ')}, ${$('ano').value}`;$('badge').classList.add('new');
-    msg('Pronto. Revise antes de imprimir.');
+    if(!v||!Array.isArray(v.questoes)||!v.questoes.length)throw new Error('formato');
+    cur=v;curCampos=limparCampos(c);render(v,curCampos);busy(false);show('aluno');
+    $('badge').textContent=`Adaptada agora · ${c.serie}`;
+    msg('Pronto. Confira os alertas e a folha da professora antes de imprimir.');
     if(matchMedia('(max-width:860px)').matches)$('out').scrollIntoView({behavior:'smooth'});
   }catch(err){
     busy(false);

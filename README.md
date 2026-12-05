@@ -21,6 +21,7 @@ Configuração única:
    - `CODIGO_ACESSO` — já cadastrado; troque quando quiser.
    - `MODELO` — opcional. Id do modelo no OpenRouter (padrão: `anthropic/claude-haiku-4.5`), copiado de https://openrouter.ai/models
    - `MODELOS_RESERVA` — opcional. Até 2 ids separados por vírgula, usados se o principal falhar.
+   - `ZDR` — opcional. Com modelo pago, o site exige provedor sem retenção de dados (`zdr: true`). Use `0` só para desligar essa exigência. Modelos `:free` rodam sempre em "modo teste", com aviso na tela.
 3. Depois de mudar variáveis, rode o workflow de novo (Actions → Deploy no Cloudflare Pages → Run workflow).
 
 Site: https://professor-toolbox.pages.dev
@@ -39,3 +40,14 @@ npm run dev   # http://localhost:8788
   veja o preço por milhão de tokens na página do modelo no OpenRouter e o gasto real em https://openrouter.ai/activity
 - O log da função (Cloudflare → Deployments → Functions → Logs) mostra o modelo usado e os tokens de cada pedido.
 - O texto da atividade vai para o provedor do modelo e não é guardado pelo site. Oriente a não colocar nome de aluno.
+
+## Como a adaptação funciona (v2)
+
+Baseado no relatório de pesquisa "Adaptação de atividades inclusivas":
+
+- **Formulário por barreiras.** O diagnóstico é só um atalho na tela e não vai para a IA. "O que a atividade avalia" é obrigatório.
+- **Preserva a habilidade.** Cada questão original vira uma adaptada (`origem`), classificada como acomodação, modificação (só se prevista no PEI) ou enriquecimento.
+- **Catálogo fechado de estratégias.** As etiquetas de evidência ficam em `public/prompt.js` (`CATALOGO`), não são escritas pelo modelo.
+- **Checagens automáticas A1–A16** (`checar` em `public/prompt.js`). A tela mostra no máximo 3 alertas, como perguntas. A16 remove mitos (fonte para dislexia, papel colorido, "cansaço visual").
+- **Mascaramento** de CPF, e-mail, telefone e "nome: ..." antes do envio (A9).
+- **Saída em 3 partes:** folha do aluno, folha da professora e registro de aplicação.
