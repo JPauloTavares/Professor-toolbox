@@ -9,16 +9,9 @@
 //                       modelos ":free" rodam sempre em "modo teste", sem essa garantia)
 // Privacidade: nada do conteúdo (atividade ou resposta) é registrado em log, só métricas.
 import { buildPrompt, checar, limparCampos, mascarar, SCHEMA } from "../../public/prompt.js";
+import { barrar, chamarIA, escolherModelos, json } from "../_comum.js";
 
-const MODELO_PADRAO = "anthropic/claude-haiku-4.5";
-
-const json = (body, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
-  });
-
-// Alguns modelos ignoram o formato pedido e cercam o JSON com texto ou ```; pega só o objeto.
+// Alguns modelos cercam o JSON com texto ou ```; pega só o objeto.
 function extrairJSON(texto) {
   const a = texto.indexOf("{");
   const b = texto.lastIndexOf("}");
@@ -31,10 +24,8 @@ const valido = (v) =>
   v.questoes.every((q) => q && typeof q.enunciado === "string");
 
 export async function onRequestPost({ request, env }) {
-  if (!env.OPENROUTER_API_KEY) return json({ erro: "servidor_sem_chave" }, 500);
-  if (env.CODIGO_ACESSO && request.headers.get("x-codigo-acesso") !== env.CODIGO_ACESSO) {
-    return json({ erro: "codigo_invalido" }, 401);
-  }
+  const barrado = barrar(request, env);
+  if (barrado) return barrado;
 
   let campos;
   try {
@@ -51,59 +42,22 @@ export async function onRequestPost({ request, env }) {
   campos.interesses = m2.texto;
   const mascarados = m1.mascarados + m2.mascarados;
 
-  const principal = (env.MODELO || MODELO_PADRAO).trim();
-  const reserva = (env.MODELOS_RESERVA || "").split(",").map((s) => s.trim()).filter(Boolean);
-  const modelos = [principal, ...reserva].slice(0, 3);
-  // Modelos grátis em geral guardam ou usam os dados: ficam como "modo teste".
-  const modoTeste = env.ZDR === "0" || modelos.some((id) => id.endsWith(":free"));
+  const { modelos, modoTeste } = escolherModelos(env);
+  // Modelos grátis tendem a entrar em repetição com o formato estrito; neles o esquema vai no texto.
+  const formato = modoTeste
+    ? { response_format: { type: "json_object" }, max_tokens: 10000 }
+    : { response_format: { type: "json_schema", json_schema: { name: "atividade_adaptada", strict: true, schema: SCHEMA } }, max_tokens: 16000 };
+  const prompt = buildPrompt(campos) +
+    (modoTeste ? `\n\nO JSON deve seguir exatamente este JSON Schema (todos os campos são obrigatórios):\n${JSON.stringify(SCHEMA)}` : "");
 
-  let r;
+  const { erro, corpo, texto } = await chamarIA(env, {
+    modelos, modoTeste, ...formato,
+    messages: [{ role: "user", content: prompt }],
+  });
+  if (erro) return erro;
+
   try {
-    r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
-        "content-type": "application/json",
-        "x-title": "Adaptador de atividades",
-      },
-      body: JSON.stringify({
-        // "models" faz o OpenRouter tentar o próximo da lista se um falhar.
-        models: modelos,
-        max_tokens: 16000,
-        // Modelos com raciocínio gastam o orçamento pensando; a tarefa não precisa de muito.
-        reasoning: { enabled: false },
-        temperature: 0.2,
-        ...(modoTeste ? {} : { provider: { zdr: true, data_collection: "deny" } }),
-        response_format: {
-          type: "json_schema",
-          json_schema: { name: "atividade_adaptada", strict: true, schema: SCHEMA },
-        },
-        messages: [{ role: "user", content: buildPrompt(campos) }],
-      }),
-    });
-  } catch (error) {
-    console.error("Falha de rede ao chamar o OpenRouter:", error);
-    return json({ erro: "falha_ia" }, 502);
-  }
-
-  const corpo = await r.json().catch(() => null);
-  if (!r.ok) {
-    console.error(`OpenRouter ${r.status}:`, JSON.stringify(corpo?.error ?? corpo));
-    if (r.status === 401) return json({ erro: "servidor_sem_chave" }, 500);
-    if (r.status === 402) return json({ erro: "sem_creditos" }, 502);
-    if (r.status === 429) return json({ erro: "limite" }, 429);
-    if (r.status === 404 && !modoTeste) return json({ erro: "sem_provedor_privado" }, 502);
-    return json({ erro: "falha_ia" }, 502);
-  }
-
-  const escolha = corpo?.choices?.[0];
-  if (escolha?.finish_reason === "length") {
-    const u = corpo?.usage ?? {};
-    console.error(`modelo=${corpo?.model} cortado: saida=${u.completion_tokens} raciocinio=${u.completion_tokens_details?.reasoning_tokens ?? 0}`);
-    return json({ erro: "resposta_longa", modelo: corpo?.model, tokens_saida: u.completion_tokens, tokens_raciocinio: u.completion_tokens_details?.reasoning_tokens ?? 0 }, 502);
-  }
-  try {
-    const v = extrairJSON(String(escolha?.message?.content ?? ""));
+    const v = extrairJSON(texto);
     if (!valido(v)) throw new Error("formato inesperado");
     const alertas = checar(campos, v);
     console.log(`modelo=${corpo.model} tokens=${corpo.usage?.total_tokens ?? "?"} alertas=${alertas.map((a) => a.cod).join(",") || "-"}`);

@@ -50,4 +50,5 @@ Baseado no relatório de pesquisa "Adaptação de atividades inclusivas":
 - **Catálogo fechado de estratégias.** As etiquetas de evidência ficam em `public/prompt.js` (`CATALOGO`), não são escritas pelo modelo.
 - **Checagens automáticas A1–A16** (`checar` em `public/prompt.js`). A tela mostra no máximo 3 alertas, como perguntas. A16 remove mitos (fonte para dislexia, papel colorido, "cansaço visual").
 - **Mascaramento** de CPF, e-mail, telefone e "nome: ..." antes do envio (A9).
+- **Leitura de foto ou print** (`/api/transcrever`): a imagem é reduzida no navegador, a IA transcreve e a professora confere o texto antes de adaptar. Usa `MODELO_VISAO` (opcional) ou `MODELO`; o modelo precisa aceitar imagens.
 - **Saída em 3 partes:** folha do aluno, folha da professora e registro de aplicação.

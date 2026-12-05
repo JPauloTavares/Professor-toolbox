@@ -131,6 +131,12 @@ table.org th,table.org td{border:2px solid #1b2030;padding:0 8px;height:44px;tex
 .ev{font-size:13px;color:#4a5266}
 .blank{border-bottom:1.5px solid #555;height:30px}
 .inc{font-size:14px;display:flex;align-items:center;gap:6px}
+.foto{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 0}
+.fbtn{position:relative;display:inline-flex}
+.fbtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.fbtn span{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--blue);color:var(--blue);background:var(--bg);font:600 15px Lexend,system-ui,sans-serif;cursor:pointer}
+.fbtn input:focus-visible+span{outline:3px solid var(--yellow);outline-offset:2px}
+.fbtn input:disabled+span{opacity:.55;cursor:wait}
 [hidden]{display:none!important}
 @media print{.alerts,.mode,.draft.screen{display:none}.sheet,.ts{box-shadow:none;padding:0}.sheet{background-image:none}.num{margin-left:0;background:none;color:#1b2030;border:2px solid #1b2030}.q,.box,table.org{break-inside:avoid}}
 </style>
@@ -186,6 +192,11 @@ table.org th,table.org td{border:2px solid #1b2030;padding:0 8px;height:44px;tex
 
 <label class="l" for="orig">Atividade original</label>
 <p class="warn">Não escreva nome, escola nem dados do aluno.</p>
+<div class="foto">
+<label class="fbtn"><input type="file" id="foto" accept="image/*" multiple><span>Ler foto ou print do livro</span></label>
+<span class="hint" style="margin:0">Até 4 imagens, em ordem. Também dá para colar um print (Ctrl+V) na caixa abaixo.</span>
+</div>
+<p class="hint" id="fotomsg" style="margin:6px 0 8px">Enquadre só a atividade, sem nomes ou respostas de alunos. A IA transcreve, você confere o texto e depois adapta.</p>
 <textarea id="orig">A cigarra e a formiga
 
 Durante todo o verão, a cigarra passou os dias cantando, enquanto a formiga trabalhava sem parar, guardando comida para o inverno. Quando o frio chegou, a cigarra não tinha nada para comer. Foi então bater à porta da formiga e pedir ajuda.
@@ -353,6 +364,42 @@ $('cp').addEventListener('click',()=>{
   if(!c.avalia){msg('Marque o que a atividade avalia.',true);return}
   copy(buildPrompt(c),'Prompt copiado. Cole no Claude ou no ChatGPT e peça a resposta em JSON.');
 });
+
+// ---- Leitura de foto ou print: reduz no navegador, transcreve no servidor, professora confere ----
+function reduzir(file,max=1600){
+  return new Promise((ok,falha)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const cv=document.createElement('canvas');
+      cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
+      const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);
+      URL.revokeObjectURL(url);ok(cv.toDataURL('image/jpeg',.85))};
+    img.onerror=()=>{URL.revokeObjectURL(url);falha(new Error('imagem'))};
+    img.src=url;
+  });
+}
+const fmsg=(t,err)=>{$('fotomsg').textContent=t;$('fotomsg').style.color=err?'var(--red)':''};
+async function transcrever(files){
+  files=[...files].filter(f=>f.type.startsWith('image/'));
+  if(!files.length)return;
+  if(files.length>4){fmsg('Envie no máximo 4 imagens por vez.',true);return}
+  $('foto').disabled=true;const t0=Date.now();
+  const tk=setInterval(()=>fmsg(`Lendo ${files.length>1?files.length+' imagens':'a imagem'}... ${Math.round((Date.now()-t0)/1000)} s`),1000);
+  try{
+    const imagens=await Promise.all(files.map(f=>reduzir(f)));
+    const cod=$('codigo').value.trim();
+    const r=await fetch('/api/transcrever',{method:'POST',headers:{'content-type':'application/json','x-codigo-acesso':cod},body:JSON.stringify({imagens})});
+    const v=await r.json().catch(()=>({}));
+    if(!r.ok){if(v.erro==='codigo_invalido')$('codbox').hidden=false;throw {code:v.erro}}
+    $('orig').value=v.texto;
+    fmsg('Pronto. Confira o texto transcrito (principalmente números e palavras do livro) antes de adaptar.'+(v._mascarados?` Removemos ${v._mascarados} dado(s) pessoal(is).`:''));
+    $('orig').focus();
+  }catch(err){
+    const extra={imagem_invalida:'Formato de imagem não aceito. Use JPG ou PNG.',sem_imagem:'Nenhuma imagem recebida.'};
+    fmsg((err&&(extra[err.code]||ERROS[err.code]))||'Não consegui ler a imagem. Tente uma foto mais nítida, de frente e bem iluminada.',true);
+  }finally{clearInterval(tk);$('foto').disabled=false;$('foto').value=''}
+}
+$('foto').addEventListener('change',e=>transcrever(e.target.files));
+$('orig').addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])];if(fs.some(f=>f.type.startsWith('image/'))){e.preventDefault();transcrever(fs)}});
 
 let ctl=null,tick=null;
 const ERROS={codigo_invalido:'Código de acesso inválido. Peça o código a quem te enviou o link.',limite:'Muitos pedidos seguidos. Espere um minuto e tente de novo.',campos_faltando:'Cole a atividade e marque o que ela avalia.',servidor_sem_chave:'O servidor ainda não foi configurado (falta a chave da API).',sem_creditos:'Os créditos de IA do site acabaram. Avise quem te enviou o link.',resposta_longa:'A atividade ficou longa demais para adaptar de uma vez. Tente dividir em partes.',sem_provedor_privado:'O modelo configurado não tem provedor sem retenção de dados. Avise quem administra o site.'};
