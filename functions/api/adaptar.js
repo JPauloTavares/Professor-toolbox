@@ -69,7 +69,9 @@ export async function onRequestPost({ request, env }) {
       body: JSON.stringify({
         // "models" faz o OpenRouter tentar o próximo da lista se um falhar.
         models: modelos,
-        max_tokens: 9000,
+        max_tokens: 16000,
+        // Modelos com raciocínio gastam o orçamento pensando; a tarefa não precisa de muito.
+        reasoning: { effort: "low", exclude: true },
         temperature: 0.2,
         ...(modoTeste ? {} : { provider: { zdr: true, data_collection: "deny" } }),
         response_format: {
