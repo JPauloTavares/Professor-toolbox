@@ -95,7 +95,11 @@ export async function onRequestPost({ request, env }) {
   }
 
   const escolha = corpo?.choices?.[0];
-  if (escolha?.finish_reason === "length") return json({ erro: "resposta_longa" }, 502);
+  if (escolha?.finish_reason === "length") {
+    const u = corpo?.usage ?? {};
+    console.error(`modelo=${corpo?.model} cortado: saida=${u.completion_tokens} raciocinio=${u.completion_tokens_details?.reasoning_tokens ?? 0}`);
+    return json({ erro: "resposta_longa", modelo: corpo?.model, tokens_saida: u.completion_tokens, tokens_raciocinio: u.completion_tokens_details?.reasoning_tokens ?? 0 }, 502);
+  }
   try {
     const v = extrairJSON(String(escolha?.message?.content ?? ""));
     if (!valido(v)) throw new Error("formato inesperado");
