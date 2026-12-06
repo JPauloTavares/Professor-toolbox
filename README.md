@@ -52,3 +52,11 @@ Baseado no relatório de pesquisa "Adaptação de atividades inclusivas":
 - **Mascaramento** de CPF, e-mail, telefone e "nome: ..." antes do envio (A9).
 - **Leitura de foto ou print** (`/api/transcrever`): a imagem é reduzida no navegador, a IA transcreve e a professora confere o texto antes de adaptar. Usa `MODELO_VISAO` (opcional) ou `MODELO`; o modelo precisa aceitar imagens.
 - **Saída em 3 partes:** folha do aluno, folha da professora e registro de aplicação.
+
+## Relatórios descritivos (`/relatorios.html`)
+
+Fases 1 e 2 do módulo de relatórios individuais (educação infantil e anos iniciais):
+
+- **Turmas, alunos e anotações** ficam só no navegador (IndexedDB), nunca no servidor. A professora anota observações curtas por criança e por campo de experiência da BNCC (infantil) ou componente (anos iniciais); a tela mostra quais áreas ainda estão sem anotação.
+- **Backup** em arquivo JSON, com senha opcional (PBKDF2 + AES-GCM no navegador), e lembrete após 30 dias sem backup.
+- **Meu estilo** (`/api/estilo`): a professora envia um relatório antigo (.docx, .pdf, .txt, texto colado ou foto). O navegador troca nomes por `[CRIANÇA]` (nomes cadastrados + palavras com cara de nome, que ela confere), ela confirma, e a IA devolve um guia de estilo editável (tom, pessoa verbal, estrutura, expressões típicas, um trecho curto). O relatório-modelo não é guardado; linguagem de falta ou comparação não entra no estilo.

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatórios descritivos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1426);--ink:light-dark(#1b2030,#e8ebf5);--muted:light-dark(#5a6275,#a3abc0);--blue:light-dark(#1f4fd1,#1c3a9e);--panel:light-dark(#f3f5fb,#171e36);--line:light-dark(#d5dbea,#2b3554);--red:#e5484d;--yellow:#ffc933;--ok:light-dark(#185c2c,#8fd6a3)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin:0}
+.band{padding-block:clamp(22px,3vw,40px);padding-inline:max(5vw,16px)}
+.top{background:var(--blue);color:#fff}
+.top .in,.wrap{max-width:1100px;margin:0 auto}
+.top .in{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(30px,4vw,42px)}
+.top p{margin:6px 0 0;max-width:62ch;color:#dfe6ff}
+.nav{display:flex;gap:8px}
+.nav a{color:#fff;text-decoration:none;font-size:15px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.14)}
+.nav a[aria-current]{background:#fff;color:var(--blue);font-weight:700}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+.panel h2{font-size:22px;margin-bottom:6px}
+.panel h3{font-size:18px;margin:18px 0 6px}
+label.l,legend.l{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
+fieldset{border:0;padding:0;margin:0}
+.hint{font-size:14px;color:var(--muted);margin:4px 0 0}
+textarea,select,input[type=text],input[type=date],input[type=password]{width:100%;font:16px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical;min-height:90px}
+textarea:focus,select:focus,input:focus,button:focus-visible,.chip input:focus-visible+span,.fbtn input:focus-visible+span{outline:3px solid var(--yellow);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:38px;padding:5px 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-size:15px;cursor:pointer;user-select:none}
+.chip input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+button{font:600 15px Lexend,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.go{background:var(--yellow);border-color:#e0ad12;color:#1b2030}
+button.del{color:var(--red)}
+button.sm{min-height:34px;padding:4px 10px;font-size:13px}
+button[disabled]{opacity:.55;cursor:wait}
+.fbtn{position:relative;display:inline-flex}
+.fbtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.fbtn span{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--blue);color:var(--blue);background:var(--bg);font:600 15px Lexend,system-ui,sans-serif;cursor:pointer}
+.msg{margin:10px 0 0;font-size:15px;min-height:1.2em}
+.msg.err{color:var(--red)}
+.msg.ok{color:var(--ok)}
+.banner{max-width:1100px;margin:0 auto 18px;background:#fff7d6;color:#3d3200;border:1.5px solid #e0ad12;border-radius:12px;padding:12px 16px;font-size:15px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.list{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.list li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+.list li .t{flex:1 1 240px}
+.list small{color:var(--muted)}
+.cov{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.cov span{font-size:13px;border-radius:999px;padding:3px 10px;border:1px solid var(--line);background:var(--bg)}
+.cov span.zero{border-color:var(--red);color:var(--red)}
+.cand label{font-size:14px}
+.guia textarea{min-height:60px}
+.note{font-size:14px;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.foot{max-width:1100px;margin:0 auto;font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+<div><h1>Relatórios descritivos</h1>
+<p>Anote o que observa de cada criança ao longo do período. Depois a IA organiza suas anotações no seu jeito de escrever. Tudo fica salvo só neste aparelho.</p></div>
+<nav class="nav"><a href="./">Adaptador</a><a href="relatorios.html" aria-current="page">Relatórios</a></nav>
+</div></header>
+
+<main class="band" style="padding-top:22px">
+<div class="banner" id="lembrete" hidden><span id="lembretetxt"></span><button type="button" class="sm" data-ir="backup">Fazer backup</button></div>
+<div class="wrap">
+<div class="tabs" role="tablist">
+<button type="button" role="tab" data-tab="anot" aria-selected="true">Anotações</button>
+<button type="button" role="tab" data-tab="turmas" aria-selected="false">Turmas e alunos</button>
+<button type="button" role="tab" data-tab="estilo" aria-selected="false">Meu estilo</button>
+<button type="button" role="tab" data-tab="backup" aria-selected="false">Backup</button>
+</div>
+
+<!-- ANOTAÇÕES -->
+<section id="tab-anot">
+<div class="panel">
+<h2>Nova anotação</h2>
+<p class="hint">Escreva o que viu, em 1 ou 2 frases, como se fosse contar a uma colega: o que a criança fez, disse ou criou. Fatos, não rótulos.</p>
+<div id="semturma" class="note" hidden>Cadastre uma turma em "Turmas e alunos" para começar.</div>
+<div id="anotform">
+<div class="row">
+<div><label class="l" for="a-turma">Turma</label><select id="a-turma"></select></div>
+<div><label class="l" for="a-data">Data</label><input type="date" id="a-data"></div>
+<div><label class="l" for="a-area">Campo / área</label><select id="a-area"></select></div>
+</div>
+<fieldset><legend class="l">Criança(s)</legend><div class="chips" id="a-alunos"></div>
+<p class="hint">Pode marcar mais de uma se a observação vale para todas.</p></fieldset>
+<label class="l" for="a-texto">O que você observou</label>
+<textarea id="a-texto" maxlength="600" placeholder="Ex.: Montou uma torre com 8 blocos e contou em voz alta até 8, apontando cada um."></textarea>
+<div class="btns"><button type="button" class="go" id="a-salvar">Salvar anotação</button><span class="msg" id="a-msg"></span></div>
+</div>
+</div>
+<div class="panel">
+<h2>Anotações por criança</h2>
+<div class="row"><div><label class="l" for="v-aluno">Criança</label><select id="v-aluno"></select></div></div>
+<div class="cov" id="v-cov"></div>
+<ul class="list" id="v-lista"></ul>
+</div>
+</section>
+
+<!-- TURMAS -->
+<section id="tab-turmas" hidden>
+<div class="panel">
+<h2>Nova turma</h2>
+<div class="row">
+<div><label class="l" for="t-nome">Nome da turma</label><input type="text" id="t-nome" maxlength="60" placeholder="Ex.: Infantil 5 B — 2027"></div>
+<div><label class="l" for="t-etapa">Etapa</label><select id="t-etapa"></select></div>
+<div><label class="l" for="t-periodo">Relatório</label><select id="t-periodo"></select></div>
+</div>
+<div class="btns"><button type="button" class="go" id="t-criar">Criar turma</button></div>
+</div>
+<div class="panel" id="t-painel" hidden>
+<div class="row"><div><label class="l" for="t-sel">Turma</label><select id="t-sel"></select></div></div>
+<h3>Alunos</h3>
+<ul class="list" id="t-alunos"></ul>
+<label class="l" for="t-novos">Adicionar alunos (um nome por linha)</label>
+<textarea id="t-novos" placeholder="Ana Clara&#10;Pedro Henrique"></textarea>
+<p class="hint">Os nomes ficam só neste aparelho e nunca são enviados à IA: nos pedidos, a criança vira "[CRIANÇA]".</p>
+<div class="btns"><button type="button" class="go" id="t-add">Adicionar</button><button type="button" class="del" id="t-apagar">Apagar turma</button></div>
+</div>
+</section>
+
+<!-- ESTILO -->
+<section id="tab-estilo" hidden>
+<div class="panel">
+<h2>Meus estilos</h2>
+<p class="hint">O estilo diz à IA como você escreve (tom, estrutura, expressões). Ele é criado a partir de um relatório seu e não guarda fatos sobre crianças.</p>
+<ul class="list" id="e-lista"></ul>
+</div>
+<div class="panel">
+<h2 id="e-titulo">Criar estilo a partir de um relatório seu</h2>
+<div id="e-passo1">
+<div class="row">
+<div><label class="l" for="e-publico">Este estilo é para</label><select id="e-publico"></select></div>
+<div><label class="l" for="e-etapa">Etapa</label><select id="e-etapa"></select></div>
+</div>
+<label class="l">1. Envie um ou mais relatórios que você já escreveu</label>
+<div class="btns" style="margin-top:0">
+<label class="fbtn"><input type="file" id="e-arquivo" accept=".docx,.pdf,.txt,image/*" multiple><span>Enviar arquivo (.docx, .pdf, .txt ou foto)</span></label>
+</div>
+<p class="hint">Ou cole o texto abaixo. Até 3 relatórios juntos deixam o estilo mais fiel.</p>
+<textarea id="e-bruto" style="min-height:160px" placeholder="Cole aqui um relatório seu..."></textarea>
+<p class="msg" id="e-msg1"></p>
+<div class="btns"><button type="button" class="go" id="e-anon">2. Tirar nomes</button></div>
+</div>
+
+<div id="e-passo2" hidden>
+<label class="l">2. Confira se não sobrou nenhum nome ou dado pessoal</label>
+<div class="cand" id="e-cands"></div>
+<textarea id="e-limpo" style="min-height:220px"></textarea>
+<label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:15px"><input type="checkbox" id="e-conferi" style="margin-top:4px"> Conferi: não há nomes, apelidos, endereços nem dados de crianças ou famílias.</label>
+<div class="btns"><button type="button" class="go" id="e-gerar">3. Criar meu estilo</button><button type="button" id="e-voltar">Voltar</button></div>
+<p class="msg" id="e-msg2"></p>
+</div>
+
+<div id="e-passo3" hidden class="guia">
+<label class="l" for="e-nome">Nome do estilo</label><input type="text" id="e-nome" maxlength="60">
+<div id="e-campos"></div>
+<label class="l" for="e-expr">Expressões típicas (uma por linha)</label><textarea id="e-expr"></textarea>
+<label class="l" for="e-trecho">Trecho de exemplo</label><textarea id="e-trecho"></textarea>
+<div class="note" id="e-ajustes" hidden></div>
+<div class="btns"><button type="button" class="go" id="e-salvar">Salvar estilo</button><button type="button" id="e-cancelar">Cancelar</button></div>
+<p class="msg" id="e-msg3"></p>
+</div>
+</div>
+</section>
+
+<!-- BACKUP -->
+<section id="tab-backup" hidden>
+<div class="panel">
+<h2>Backup</h2>
+<p>Seus dados ficam só neste navegador. Se você limpar o navegador, trocar de aparelho ou perder o celular, eles somem. Faça backup com frequência e guarde o arquivo num lugar seguro (pendrive, Drive pessoal).</p>
+<p class="hint" id="b-info"></p>
+<label class="l" for="b-senha">Senha do arquivo (opcional, recomendada)</label>
+<input type="password" id="b-senha" autocomplete="new-password" placeholder="Sem senha, qualquer pessoa com o arquivo lê os nomes e anotações">
+<div class="btns"><button type="button" class="go" id="b-exportar">Baixar backup</button></div>
+<h3>Restaurar</h3>
+<label class="l" for="b-senha2">Senha do backup (se tiver)</label>
+<input type="password" id="b-senha2" autocomplete="current-password">
+<div class="btns"><label class="fbtn"><input type="file" id="b-arquivo" accept=".json,application/json"><span>Escolher arquivo de backup</span></label></div>
+<p class="hint">Restaurar substitui tudo o que está neste aparelho.</p>
+<h3>Apagar tudo deste aparelho</h3>
+<div class="btns"><button type="button" class="del" id="b-limpar">Apagar todos os dados</button></div>
+<p class="msg" id="b-msg"></p>
+</div>
+</section>
+
+<div class="panel" id="codbox" hidden><label class="l" for="codigo">Código de acesso</label><input type="text" id="codigo" autocomplete="off"><p class="hint">O mesmo código do adaptador.</p></div>
+</div>
+</main>
+<p class="band foot">Protótipo. As anotações, os nomes e os estilos ficam só neste navegador. Para criar o estilo, o relatório-modelo é enviado sem nomes a um serviço de IA (via OpenRouter) e não é guardado pelo site. <a href="privacidade.html">Política de privacidade</a>.</p>
+
+<script type="module">
+import {ETAPAS,PERIODOS,PUBLICOS,AREAS,CAMPOS_GUIA,NAO_NOMES,LIMITE_MODELO} from './relatorios-comum.js';
+import {mascarar} from './prompt.js';
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${esc(k)}"${k===sel?' selected':''}>${esc(v)}</option>`).join('');
+const uid=()=>crypto.randomUUID();
+const hoje=()=>new Date().toISOString().slice(0,10);
+const fmt=d=>d?new Date(d+(d.length===10?'T12:00':'')).toLocaleDateString('pt-BR'):'';
+const say=(id,t,tipo)=>{$(id).textContent=t;$(id).className='msg'+(tipo?' '+tipo:'')};
+
+// ---------- Armazenamento local (IndexedDB) ----------
+const VAZIO=()=>({versao:1,turmas:[],anotacoes:[],estilos:[],ultimoBackup:null,ultimaTurma:null});
+function abrirDB(){return new Promise((ok,falha)=>{const r=indexedDB.open('professor-toolbox',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>falha(r.error)})}
+const dbp=abrirDB();
+async function ler(){const db=await dbp;return new Promise((ok,falha)=>{const r=db.transaction('kv').objectStore('kv').get('estado');r.onsuccess=()=>ok(r.result||VAZIO());r.onerror=()=>falha(r.error)})}
+async function gravar(){const db=await dbp;return new Promise((ok,falha)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(S,'estado');t.oncomplete=ok;t.onerror=()=>falha(t.error)})}
+let S=VAZIO();
+const turma=id=>S.turmas.find(t=>t.id===id);
+const todosAlunos=()=>S.turmas.flatMap(t=>t.alunos.map(a=>({...a,turma:t})));
+
+// ---------- Abas ----------
+function aba(t){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['anot','turmas','estilo','backup'].forEach(k=>$('tab-'+k).hidden=k!==t);if(t==='backup')infoBackup()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>aba(b.dataset.tab)));
+document.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click',()=>aba(b.dataset.ir)));
+
+function lembrete(){
+  const tem=S.turmas.length||S.anotacoes.length;
+  const dias=S.ultimoBackup?(Date.now()-new Date(S.ultimoBackup))/864e5:Infinity;
+  $('lembrete').hidden=!(tem&&dias>30);
+  $('lembretetxt').textContent=S.ultimoBackup?`Seu último backup foi há ${Math.floor(dias)} dias.`:'Você ainda não fez backup. Se o navegador for limpo, as anotações se perdem.';
+}
+
+// ---------- Turmas ----------
+$('t-etapa').innerHTML=opts(ETAPAS,'infantil');
+$('t-periodo').innerHTML=opts(PERIODOS,'semestral');
+$('t-criar').addEventListener('click',async()=>{
+  const nome=$('t-nome').value.trim();if(!nome){$('t-nome').focus();return}
+  const t={id:uid(),nome,etapa:$('t-etapa').value,periodo:$('t-periodo').value,alunos:[]};
+  S.turmas.push(t);S.ultimaTurma=t.id;await gravar();$('t-nome').value='';render();$('t-sel').value=t.id;renderAlunos();$('t-novos').focus();
+});
+function renderAlunos(){
+  const t=turma($('t-sel').value);if(!t)return;
+  $('t-alunos').innerHTML=t.alunos.length?t.alunos.map(a=>`<li><span class="t"><b>${esc(a.nome)}</b> <small>${a.pronome==='ela'?'ela':a.pronome==='ele'?'ele':'sem pronome'}${a.pei?' · tem PEI':''}</small></span>
+  <span><select data-pron="${a.id}" aria-label="Pronome de ${esc(a.nome)}" style="width:auto;padding:4px 8px">${opts({ela:'ela',ele:'ele',neutro:'neutro'},a.pronome)}</select>
+  <label style="font-size:14px;margin:0 8px"><input type="checkbox" data-pei="${a.id}"${a.pei?' checked':''}> PEI</label>
+  <button type="button" class="sm del" data-rm="${a.id}">Remover</button></span></li>`).join(''):'<li><small>Nenhum aluno ainda.</small></li>';
+}
+$('t-sel').addEventListener('change',renderAlunos);
+$('t-add').addEventListener('click',async()=>{
+  const t=turma($('t-sel').value);if(!t)return;
+  const nomes=$('t-novos').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  nomes.forEach(n=>{if(!t.alunos.some(a=>a.nome.toLowerCase()===n.toLowerCase()))t.alunos.push({id:uid(),nome:n.slice(0,80),pronome:'neutro',pei:false})});
+  t.alunos.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  await gravar();$('t-novos').value='';render();
+});
+$('t-alunos').addEventListener('change',async e=>{
+  const t=turma($('t-sel').value);
+  const a=t.alunos.find(x=>x.id===(e.target.dataset.pron||e.target.dataset.pei));if(!a)return;
+  if(e.target.dataset.pron)a.pronome=e.target.value;else a.pei=e.target.checked;
+  await gravar();renderAlunos();
+});
+$('t-alunos').addEventListener('click',async e=>{
+  const id=e.target.dataset.rm;if(!id)return;
+  const t=turma($('t-sel').value);const a=t.alunos.find(x=>x.id===id);
+  const n=S.anotacoes.filter(x=>x.alunos.includes(id)).length;
+  if(!confirm(`Remover ${a.nome}${n?` e tirar a criança de ${n} anotação(ões)`:''}?`))return;
+  t.alunos=t.alunos.filter(x=>x.id!==id);
+  S.anotacoes.forEach(x=>x.alunos=x.alunos.filter(y=>y!==id));S.anotacoes=S.anotacoes.filter(x=>x.alunos.length);
+  await gravar();render();
+});
+$('t-apagar').addEventListener('click',async()=>{
+  const t=turma($('t-sel').value);if(!t)return;
+  if(!confirm(`Apagar a turma "${t.nome}", seus ${t.alunos.length} alunos e todas as anotações deles? Não dá para desfazer.`))return;
+  const ids=new Set(t.alunos.map(a=>a.id));
+  S.turmas=S.turmas.filter(x=>x.id!==t.id);S.anotacoes=S.anotacoes.filter(x=>!x.alunos.some(a=>ids.has(a)));
+  await gravar();render();
+});
+
+// ---------- Anotações ----------
+$('a-data').value=hoje();
+function renderAnotForm(){
+  const t=turma($('a-turma').value);if(!t)return;
+  $('a-area').innerHTML=opts(AREAS[t.etapa]);
+  $('a-alunos').innerHTML=t.alunos.map(a=>`<label class="chip"><input type="checkbox" value="${a.id}"><span>${esc(a.nome)}</span></label>`).join('')||'<span class="hint">Adicione alunos em "Turmas e alunos".</span>';
+  $('v-aluno').innerHTML=t.alunos.map(a=>`<option value="${a.id}">${esc(a.nome)}</option>`).join('');
+  renderLista();
+}
+$('a-turma').addEventListener('change',async()=>{S.ultimaTurma=$('a-turma').value;await gravar();renderAnotForm()});
+$('a-salvar').addEventListener('click',async()=>{
+  const alunos=[...$('a-alunos').querySelectorAll('input:checked')].map(i=>i.value);
+  const texto=$('a-texto').value.trim();
+  if(!alunos.length){say('a-msg','Marque pelo menos uma criança.','err');return}
+  if(!texto){say('a-msg','Escreva a observação.','err');$('a-texto').focus();return}
+  S.anotacoes.push({id:uid(),turma:$('a-turma').value,alunos,area:$('a-area').value,data:$('a-data').value||hoje(),texto});
+  await gravar();$('a-texto').value='';$('a-alunos').querySelectorAll('input').forEach(i=>i.checked=false);
+  say('a-msg',`Anotação salva para ${alunos.length} criança(s).`,'ok');
+  if(alunos.length===1)$('v-aluno').value=alunos[0];
+  renderLista();lembrete();
+});
+function renderLista(){
+  const t=turma($('a-turma').value);const id=$('v-aluno').value;if(!t||!id){$('v-lista').innerHTML='';$('v-cov').innerHTML='';return}
+  const lst=S.anotacoes.filter(x=>x.alunos.includes(id)).sort((a,b)=>b.data.localeCompare(a.data));
+  const areas=AREAS[t.etapa];
+  $('v-cov').innerHTML=Object.entries(areas).map(([k,v])=>{const n=lst.filter(x=>x.area===k).length;return `<span class="${n?'':'zero'}" title="${esc(v)}">${esc(v.split(',')[0])}: ${n}</span>`}).join('');
+  $('v-lista').innerHTML=lst.length?lst.map(x=>`<li><span class="t">${esc(x.texto)}<br><small>${fmt(x.data)} · ${esc(areas[x.area]||x.area)}${x.alunos.length>1?` · ${x.alunos.length} crianças`:''}</small></span><button type="button" class="sm del" data-rma="${x.id}">Apagar</button></li>`).join(''):'<li><small>Nenhuma anotação para esta criança ainda.</small></li>';
+}
+$('v-aluno').addEventListener('change',renderLista);
+$('v-lista').addEventListener('click',async e=>{
+  const id=e.target.dataset.rma;if(!id||!confirm('Apagar esta anotação?'))return;
+  const x=S.anotacoes.find(a=>a.id===id);const cr=$('v-aluno').value;
+  if(x.alunos.length>1&&confirm('Ela vale para outras crianças também. OK = tirar só desta criança; Cancelar = apagar para todas.'))x.alunos=x.alunos.filter(a=>a!==cr);
+  else S.anotacoes=S.anotacoes.filter(a=>a.id!==id);
+  await gravar();renderLista();
+});
+
+// ---------- Estilo: leitura de arquivos ----------
+async function unzipEntrada(buf,nome){
+  const dv=new DataView(buf);let eocd=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}
+  if(eocd<0)throw new Error('zip');
+  let p=dv.getUint32(eocd+16,true);const n=dv.getUint16(eocd+10,true);const dec=new TextDecoder();
+  for(let k=0;k<n;k++){
+    const metodo=dv.getUint16(p+10,true),tam=dv.getUint32(p+20,true),ln=dv.getUint16(p+28,true),le=dv.getUint16(p+30,true),lc=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const nm=dec.decode(new Uint8Array(buf,p+46,ln));
+    if(nm===nome){
+      const ini=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true);
+      const dados=new Uint8Array(buf,ini,tam);
+      if(metodo===0)return dec.decode(dados);
+      const s=new Blob([dados]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return await new Response(s).text();
+    }
+    p+=46+ln+le+lc;
+  }
+  throw new Error('docx');
+}
+async function lerDocx(f){
+  const xml=await unzipEntrada(await f.arrayBuffer(),'word/document.xml');
+  const doc=new DOMParser().parseFromString(xml,'application/xml');
+  const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  return [...doc.getElementsByTagNameNS(W,'p')].map(p=>[...p.getElementsByTagNameNS(W,'t')].map(t=>t.textContent).join('')).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+async function lerPdf(f){
+  const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+  const pdf=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise;const partes=[];
+  for(let i=1;i<=Math.min(pdf.numPages,10);i++){const c=await(await pdf.getPage(i)).getTextContent();partes.push(c.items.map(it=>it.str+(it.hasEOL?'\n':'')).join(''))}
+  return partes.join('\n\n').replace(/[ \t]+\n/g,'\n').trim();
+}
+function reduzir(file,max=1600){return new Promise((ok,falha)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);ok(cv.toDataURL('image/jpeg',.85))};img.onerror=()=>{URL.revokeObjectURL(url);falha(new Error('imagem'))};img.src=url})}
+
+const ERROS={codigo_invalido:'Código de acesso inválido. Digite o código abaixo.',limite:'Muitos pedidos seguidos. Espere um minuto.',sem_creditos:'Os créditos de IA do site acabaram.',modelo_curto:'O relatório-modelo está curto demais. Envie pelo menos um relatório completo.',servidor_sem_chave:'O servidor ainda não foi configurado.'};
+try{$('codigo').value=localStorage.getItem('codigo')||''}catch(e){}
+async function api(rota,corpo){
+  const cod=$('codigo').value.trim();try{localStorage.setItem('codigo',cod)}catch(e){}
+  const r=await fetch(rota,{method:'POST',headers:{'content-type':'application/json','x-codigo-acesso':cod},body:JSON.stringify(corpo)});
+  const v=await r.json().catch(()=>({}));
+  if(!r.ok){if(v.erro==='codigo_invalido')$('codbox').hidden=false;throw new Error(ERROS[v.erro]||'Não deu certo desta vez. Tente de novo.')}
+  return v;
+}
+
+$('e-publico').innerHTML=opts(PUBLICOS,'familia');
+$('e-etapa').innerHTML=opts(ETAPAS,'infantil');
+$('e-arquivo').addEventListener('change',async e=>{
+  const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+  const imgs=fs.filter(f=>f.type.startsWith('image/')),docs=fs.filter(f=>!f.type.startsWith('image/'));
+  say('e-msg1','Lendo...');
+  try{
+    const textos=[];
+    for(const f of docs){
+      const n=f.name.toLowerCase();
+      if(n.endsWith('.docx'))textos.push(await lerDocx(f));
+      else if(n.endsWith('.pdf'))textos.push(await lerPdf(f));
+      else if(n.endsWith('.txt'))textos.push((await f.text()).trim());
+      else throw new Error(`Formato não aceito: ${f.name}. Use .docx, .pdf, .txt ou foto.`);
+    }
+    if(imgs.length){
+      if(imgs.length>4)throw new Error('Envie no máximo 4 fotos por vez.');
+      say('e-msg1','Lendo as fotos (a IA transcreve e já troca os nomes)...');
+      const v=await api('/api/transcrever',{tipo:'relatorio',imagens:await Promise.all(imgs.map(f=>reduzir(f)))});
+      textos.push(v.texto);
+    }
+    const junto=textos.filter(Boolean).join('\n\n---\n\n');
+    if(!junto)throw new Error('Não encontrei texto no arquivo. Se for um PDF escaneado, envie como foto.');
+    $('e-bruto').value=($('e-bruto').value.trim()?$('e-bruto').value.trim()+'\n\n---\n\n':'')+junto;
+    say('e-msg1','Texto carregado. Confira e clique em "Tirar nomes".','ok');
+  }catch(err){say('e-msg1',err.message.length>3&&!/^(zip|docx|imagem)$/.test(err.message)?err.message:'Não consegui ler o arquivo. Tente salvar como .docx ou cole o texto.','err')}
+});
+
+// ---------- Estilo: anonimização no navegador ----------
+let cands=[];
+function candidatos(texto){
+  const nomesCad=todosAlunos().flatMap(a=>a.nome.split(/\s+/)).filter(w=>w.length>=2);
+  const meio=new Set(),inicio=new Set();
+  const re=/(^|[\s"“(—-])([A-ZÀ-Ý][a-zà-ÿ]{2,})/gm;let m;
+  while((m=re.exec(texto))){
+    const w=m[2];if(NAO_NOMES.has(w))continue;
+    const antes=texto.slice(Math.max(0,m.index-3),m.index+m[1].length);
+    if(/(^|[.!?:]\s*|\n\s*)$/.test(antes)||m.index===0)inicio.add(w);else meio.add(w);
+  }
+  const todos=new Map();
+  nomesCad.forEach(w=>{if(new RegExp(`\\b${w}\\b`,'i').test(texto))todos.set(w,true)});
+  meio.forEach(w=>todos.set(w,true));
+  inicio.forEach(w=>{if(!todos.has(w))todos.set(w,false)});
+  return [...todos].map(([w,on])=>({w,on}));
+}
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function aplicar(){
+  let t=mascarar($('e-bruto').value.slice(0,LIMITE_MODELO)).texto;
+  cands.filter(c=>c.on).forEach(c=>{t=t.replace(new RegExp(`(?<![A-Za-zÀ-ÿ])${escRe(c.w)}(?![A-Za-zÀ-ÿ])`,'gi'),'[CRIANÇA]')});
+  $('e-limpo').value=t.replace(/\[CRIANÇA\](\s+\[CRIANÇA\])+/g,'[CRIANÇA]');
+}
+function renderCands(){
+  $('e-cands').innerHTML=cands.length?`<p class="hint" style="margin:0 0 6px">Palavras que parecem nomes. Marcadas = serão trocadas por [CRIANÇA]. Desmarque o que não for nome; marque o que for.</p><div class="chips">${cands.map((c,i)=>`<label class="chip"><input type="checkbox" data-c="${i}"${c.on?' checked':''}><span>${esc(c.w)}</span></label>`).join('')}</div>`:'<p class="hint">Não encontrei palavras com cara de nome. Confira mesmo assim.</p>';
+}
+$('e-cands').addEventListener('change',e=>{const i=e.target.dataset.c;if(i==null)return;cands[i].on=e.target.checked;aplicar()});
+$('e-anon').addEventListener('click',()=>{
+  const t=$('e-bruto').value.trim();
+  if(t.length<200){say('e-msg1','Envie ou cole pelo menos um relatório completo (o texto está curto demais).','err');return}
+  if(t.length>LIMITE_MODELO)say('e-msg1',`O texto é longo; vamos usar só os primeiros ${LIMITE_MODELO.toLocaleString('pt-BR')} caracteres.`);
+  cands=candidatos(t.slice(0,LIMITE_MODELO));renderCands();aplicar();$('e-conferi').checked=false;
+  $('e-passo1').hidden=true;$('e-passo2').hidden=false;$('e-limpo').focus();
+});
+$('e-voltar').addEventListener('click',()=>{$('e-passo2').hidden=true;$('e-passo1').hidden=false});
+
+// ---------- Estilo: gerar, editar, salvar ----------
+let editando=null;
+function abrirGuia(est){
+  editando=est;
+  $('e-nome').value=est.nome;
+  $('e-campos').innerHTML=Object.entries(CAMPOS_GUIA).map(([k,v])=>`<label class="l" for="g-${k}">${esc(v)}</label><textarea id="g-${k}">${esc(est.guia[k]||'')}</textarea>`).join('');
+  $('e-expr').value=(est.guia.expressoes_tipicas||[]).join('\n');
+  $('e-trecho').value=est.guia.trecho_exemplo||'';
+  const aj=est.guia.ajustes||[];
+  $('e-ajustes').hidden=!aj.length;
+  $('e-ajustes').innerHTML=aj.length?`<b>Mantivemos seu estilo, com estes cuidados:</b><ul style="margin:4px 0 0">${aj.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'';
+  $('e-titulo').textContent=S.estilos.some(e=>e.id===est.id)?'Editar estilo':'Seu estilo';
+  $('e-passo1').hidden=true;$('e-passo2').hidden=true;$('e-passo3').hidden=false;
+}
+$('e-gerar').addEventListener('click',async()=>{
+  if(!$('e-conferi').checked){say('e-msg2','Marque a confirmação de que conferiu o texto.','err');return}
+  const texto=$('e-limpo').value.trim();
+  const sobrou=todosAlunos().map(a=>a.nome.split(/\s+/)[0]).find(n=>n.length>2&&new RegExp(`(?<![A-Za-zÀ-ÿ])${escRe(n)}(?![A-Za-zÀ-ÿ])`,'i').test(texto));
+  if(sobrou){say('e-msg2',`O texto ainda tem o nome "${sobrou}", que está cadastrado numa turma. Troque antes de continuar.`,'err');return}
+  $('e-gerar').disabled=true;const t0=Date.now();const tk=setInterval(()=>say('e-msg2',`Criando seu estilo... ${Math.round((Date.now()-t0)/1000)} s`),1000);
+  try{
+    const v=await api('/api/estilo',{texto,etapa:$('e-etapa').value,publico:$('e-publico').value});
+    abrirGuia({id:uid(),nome:`Meu estilo — ${PUBLICOS[$('e-publico').value]}`,publico:$('e-publico').value,etapa:$('e-etapa').value,guia:v.guia,criado:hoje()});
+    say('e-msg3','Confira e ajuste o que quiser. O texto original do modelo não é guardado.','ok');
+  }catch(err){say('e-msg2',err.message,'err')}
+  finally{clearInterval(tk);$('e-gerar').disabled=false}
+});
+$('e-salvar').addEventListener('click',async()=>{
+  const g={...editando.guia};
+  Object.keys(CAMPOS_GUIA).forEach(k=>g[k]=$('g-'+k).value.trim());
+  g.expressoes_tipicas=$('e-expr').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,12);
+  g.trecho_exemplo=$('e-trecho').value.trim();
+  const est={...editando,nome:$('e-nome').value.trim()||editando.nome,guia:g};
+  const i=S.estilos.findIndex(e=>e.id===est.id);if(i>=0)S.estilos[i]=est;else S.estilos.push(est);
+  await gravar();fecharGuia();renderEstilos();
+});
+function fecharGuia(){editando=null;$('e-passo3').hidden=true;$('e-passo1').hidden=false;$('e-bruto').value='';$('e-limpo').value='';$('e-titulo').textContent='Criar estilo a partir de um relatório seu';say('e-msg1','')}
+$('e-cancelar').addEventListener('click',fecharGuia);
+function renderEstilos(){
+  $('e-lista').innerHTML=S.estilos.length?S.estilos.map(e=>`<li><span class="t"><b>${esc(e.nome)}</b><br><small>${esc(PUBLICOS[e.publico])} · ${esc(ETAPAS[e.etapa])} · ${esc(e.guia.tom)}</small></span><span><button type="button" class="sm" data-ed="${e.id}">Editar</button> <button type="button" class="sm del" data-rme="${e.id}">Apagar</button></span></li>`).join(''):'<li><small>Nenhum estilo ainda. Sem estilo, o relatório usa um tom descritivo e acolhedor padrão.</small></li>';
+}
+$('e-lista').addEventListener('click',async e=>{
+  if(e.target.dataset.ed){abrirGuia(structuredClone(S.estilos.find(x=>x.id===e.target.dataset.ed)));return}
+  const id=e.target.dataset.rme;if(!id||!confirm('Apagar este estilo?'))return;
+  S.estilos=S.estilos.filter(x=>x.id!==id);await gravar();renderEstilos();
+});
+
+// ---------- Backup (com senha opcional: PBKDF2 + AES-GCM) ----------
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function chave(senha,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+function infoBackup(){
+  const n=S.anotacoes.length,a=todosAlunos().length;
+  $('b-info').textContent=`Neste aparelho: ${S.turmas.length} turma(s), ${a} aluno(s), ${n} anotação(ões), ${S.estilos.length} estilo(s). Último backup: ${S.ultimoBackup?new Date(S.ultimoBackup).toLocaleDateString('pt-BR'):'nunca'}.`;
+}
+$('b-exportar').addEventListener('click',async()=>{
+  const senha=$('b-senha').value;
+  const dados=JSON.stringify(S);let arq;
+  if(senha){
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},await chave(senha,salt),new TextEncoder().encode(dados));
+    arq={formato:'professor-toolbox-backup',versao:1,cifrado:true,salt:b64(salt),iv:b64(iv),dados:b64(c)};
+  }else arq={formato:'professor-toolbox-backup',versao:1,cifrado:false,dados:S};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(arq)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download=`backup-relatorios-${hoje()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  S.ultimoBackup=new Date().toISOString();await gravar();infoBackup();lembrete();$('b-senha').value='';
+  say('b-msg',senha?'Backup baixado, protegido por senha. Sem a senha, não dá para restaurar.':'Backup baixado (sem senha).','ok');
+});
+$('b-arquivo').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const arq=JSON.parse(await f.text());
+    if(arq.formato!=='professor-toolbox-backup')throw new Error('Este arquivo não é um backup dos relatórios.');
+    let dados=arq.dados;
+    if(arq.cifrado){
+      const senha=$('b-senha2').value;if(!senha)throw new Error('Este backup tem senha. Digite a senha e escolha o arquivo de novo.');
+      try{dados=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(arq.iv)},await chave(senha,unb64(arq.salt)),unb64(arq.dados))))}
+      catch{throw new Error('Senha incorreta.')}
+    }
+    if(!Array.isArray(dados?.turmas))throw new Error('Backup sem dados válidos.');
+    if(!confirm(`Restaurar ${dados.turmas.length} turma(s) e ${dados.anotacoes.length} anotação(ões)? Isso substitui tudo o que está neste aparelho.`))return;
+    S={...VAZIO(),...dados,ultimoBackup:new Date().toISOString()};await gravar();render();say('b-msg','Backup restaurado.','ok');
+  }catch(err){say('b-msg',err.message,'err')}
+});
+$('b-limpar').addEventListener('click',async()=>{
+  if(!confirm('Apagar TODAS as turmas, alunos, anotações e estilos deste aparelho? Faça backup antes. Não dá para desfazer.'))return;
+  S=VAZIO();await gravar();render();say('b-msg','Tudo apagado deste aparelho.','ok');
+});
+
+// ---------- Render geral ----------
+function render(){
+  const tem=S.turmas.length>0;
+  const tOpts=S.turmas.map(t=>`<option value="${t.id}">${esc(t.nome)} · ${esc(ETAPAS[t.etapa])}</option>`).join('');
+  const prevA=S.ultimaTurma&&turma(S.ultimaTurma)?S.ultimaTurma:S.turmas[0]?.id;const prevT=$('t-sel').value;
+  $('a-turma').innerHTML=tOpts;$('t-sel').innerHTML=tOpts;
+  if(prevA)$('a-turma').value=prevA;if(prevT&&turma(prevT))$('t-sel').value=prevT;
+  $('semturma').hidden=tem;$('anotform').hidden=!tem;$('t-painel').hidden=!tem;
+  if(tem){renderAnotForm();renderAlunos()}else{$('v-aluno').innerHTML='';renderLista()}
+  renderEstilos();infoBackup();lembrete();
+}
+S={...VAZIO(),...await ler()};
+navigator.storage?.persist?.();
+render();
+if(!S.turmas.length)aba('turmas');
+}
+</script>
+</body>
+</html>
