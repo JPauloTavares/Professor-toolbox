@@ -155,7 +155,7 @@ export function promptRelatorio(d) {
 - Estrutura: ${g.estrutura}
 - Abertura: ${g.abertura}
 - Fechamento: ${g.fechamento}
-- Expressões típicas (use algumas, sem exagero): ${(g.expressoes_tipicas || []).join("; ")}
+- Expressões típicas (use cada uma no máximo UMA vez no relatório inteiro; varie): ${(g.expressoes_tipicas || []).join("; ")}
 - Trecho de exemplo, só para o ritmo: "${g.trecho_exemplo}"`
     : `ESTILO: descritivo, acolhedor e respeitoso; 3ª pessoa; 1 parágrafo de 3 a 5 frases por área com registros.`;
   const publico = d.publico === "familia"
@@ -171,10 +171,10 @@ export function promptRelatorio(d) {
 REGRAS
 1. Use SOMENTE fatos das anotações e níveis das competências abaixo. Não invente situações, falas, gostos, números nem comparações.
 2. Cada parágrafo lista em "fontes" os ids que o sustentam ([n1], [e2]...). Abertura e fechamento podem ter fontes vazias, mas então não podem trazer fatos sobre a criança.
-3. As competências mostram o nível observado. Escreva o nível em palavras, descrevendo o que a criança faz (ex.: "realiza com autonomia", "está em desenvolvimento e faz com apoio"). Nunca escreva número de estrelas nem notas.
+3. As competências mostram o nível observado. Integre o nível ao texto de forma natural, ligado à competência e ao exemplo observado (ex.: "Nas contagens, já faz com autonomia: montou uma torre..."; "no reconhecimento do próprio nome, segue em desenvolvimento"). Evite frases soltas como "No geral, ela faz com autonomia". Nunca escreva número de estrelas nem notas.
 4. Descreva processo e conquistas. Nunca use linguagem de falta ("não consegue", "não sabe", "ainda não faz nada"), rótulos ("preguiçoso", "imaturo", "agitado", "difícil"), diagnóstico, laudo ou comparação com outras crianças. O que está em desenvolvimento é dito como próximo passo ("segue ampliando...", "o próximo desafio é...").
 5. Refira-se à criança como [CRIANÇA]. Outras crianças aparecem como [COLEGA]; no texto escreva "um colega" / "os colegas", nunca nomes. Gênero gramatical da criança: ${pron}.
-6. Uma seção por área que tenha anotações ou competências. Área sem nenhum registro: não escreva sobre ela; cite em "alertas" ("Não há registros sobre X neste período").
+6. Uma seção por área que tenha anotações ou competências; o campo "area" da seção é o id da área (ex.: "espacos"). Área sem nenhum registro: NÃO crie seção para ela; só cite em "alertas".
 7. Se uma área tiver só estrelas e nenhuma anotação, escreva no máximo 1 a 2 frases, sem detalhes inventados, e cite em "alertas" que faltam exemplos.
 8. "alertas": dúvidas para a professora, em forma de pergunta ou aviso curto.
 9. ${publico}
@@ -219,6 +219,10 @@ export function checarRelatorio(rel, d) {
     if (txt.some((_, i) => gramas.has(txt.slice(i, i + 7).join(" "))))
       al.push({ grav: 2, onde: "", msg: "Um trecho parece copiado do seu relatório-modelo, e não das anotações. Confira se os fatos são desta criança." });
   }
+  // Expressão repetida (ex.: "seguimos acompanhando com carinho" em toda seção)
+  const corpo = todos.map(([, p]) => (p?.texto || "").toLowerCase()).join(" \n ");
+  const rep = (d.guia?.expressoes_tipicas || []).find((e) => e.length > 8 && corpo.split(e.toLowerCase()).length - 1 > 2);
+  if (rep) al.push({ grav: 1, onde: "", msg: `A expressão "${rep}" aparece várias vezes. Quer variar?` });
   // Áreas sem nenhum registro
   const vazias = d.areas.filter((a) => !a.anotacoes.length && !a.estrelas.length).map((a) => a.nome);
   if (vazias.length) al.push({ grav: 1, onde: "", msg: `Sem registros neste período: ${vazias.join("; ")}.` });

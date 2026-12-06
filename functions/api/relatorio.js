@@ -67,6 +67,9 @@ export async function onRequestPost({ request, env }) {
         secoes: (Array.isArray(r.secoes) ? r.secoes : []).map((s) => ({ area: String(s.area ?? ""), titulo: String(s.titulo ?? ""), paragrafos: (Array.isArray(s.paragrafos) ? s.paragrafos : []).map(par) })),
         alertas: Array.isArray(r.alertas) ? r.alertas.map(String).slice(0, 8) : [],
       };
+      // Não deixa passar seção de área sem nenhum registro (o modelo às vezes escreve "não há registros").
+      const vazias = new Set(d.areas.filter((x) => !x.anotacoes.length && !x.estrelas.length).flatMap((x) => [x.id, x.nome]));
+      rel.secoes = rel.secoes.filter((s) => !vazias.has(s.area) && !vazias.has(s.titulo));
       if (!rel.secoes.length) throw new Error("sem seções");
       const checagens = checarRelatorio(rel, d);
       console.log(`relatorio modelo=${corpo.model} tentativa=${tentativa} tokens=${corpo.usage?.total_tokens ?? "?"} alertas=${checagens.length}`);
