@@ -237,7 +237,7 @@ table.grade td.vz{color:var(--red)}
 <ul class="list" id="t-alunos"></ul>
 <label class="l" for="t-novos">Adicionar alunos (um nome por linha)</label>
 <textarea id="t-novos" placeholder="Ana Clara&#10;Pedro Henrique"></textarea>
-<p class="hint">Os nomes ficam só neste aparelho e nunca são enviados à IA: nos pedidos, a criança vira "[CRIANÇA]".</p>
+<p class="hint">Os nomes ficam só neste aparelho e nunca são enviados à IA: nos pedidos, a criança vira "[CRIANÇA]". Cadastre também os apelidos que você usa nas anotações (ex.: Aninha), para que sejam trocados.</p>
 <div class="btns"><button type="button" class="go" id="t-add">Adicionar</button></div>
 <h3>Competências avaliadas com estrelas</h3>
 <p class="hint">Cada campo ou área já vem com uma competência geral. Acrescente as que você acompanha (ex.: "Reconhece o próprio nome", "Resolve problemas de adição").</p>
@@ -257,6 +257,9 @@ table.grade td.vz{color:var(--red)}
 <h2>Meus estilos</h2>
 <p class="hint">O estilo diz à IA como você escreve (tom, estrutura, expressões). Ele é criado a partir de um relatório seu e não guarda fatos sobre crianças.</p>
 <ul class="list" id="e-lista"></ul>
+<div class="btns"><label class="fbtn"><input type="file" id="e-importar" accept=".json,application/json"><span>Importar estilo de um arquivo</span></label></div>
+<p class="hint">Para compartilhar, use "Exportar" e envie o arquivo à colega ou à coordenação. O arquivo leva só o guia de estilo (tom, estrutura, expressões e o trecho de exemplo), nunca turmas, nomes ou anotações.</p>
+<p class="msg" id="e-msg0"></p>
 </div>
 <div class="panel">
 <h2 id="e-titulo">Criar estilo a partir de um relatório seu</h2>
@@ -349,6 +352,8 @@ async function gravar(){const db=await dbp;return new Promise((ok,falha)=>{const
 let S=VAZIO();
 const turma=id=>S.turmas.find(t=>t.id===id);
 const todosAlunos=()=>S.turmas.flatMap(t=>t.alunos.map(a=>({...a,turma:t})));
+// Tudo o que identifica a criança no texto: nome completo, cada parte do nome e os apelidos.
+const termosDoAluno=a=>[...new Set([a.nome,...a.nome.split(/\s+/).filter(w=>w.length>=3),...(a.apelidos||[])].filter(Boolean))].sort((x,y)=>y.length-x.length);
 
 // ---------- Abas ----------
 function aba(t){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['anot','estrelas','relatorio','turmas','estilo','backup'].forEach(k=>$('tab-'+k).hidden=k!==t);if(t==='backup')infoBackup();if(t==='relatorio')renderRelForm();if(t==='estrelas')renderEstrelas()}
@@ -398,6 +403,7 @@ function renderAlunos(){
   $('t-alunos').innerHTML=t.alunos.length?t.alunos.map(a=>`<li><span class="t"><b>${esc(a.nome)}</b> <small>${a.pronome==='ela'?'ela':a.pronome==='ele'?'ele':'sem pronome'}${a.pei?' · tem PEI':''}</small></span>
   <span><select data-pron="${a.id}" aria-label="Pronome de ${esc(a.nome)}" style="width:auto;padding:4px 8px">${opts({ela:'ela',ele:'ele',neutro:'neutro'},a.pronome)}</select>
   <label style="font-size:14px;margin:0 8px"><input type="checkbox" data-pei="${a.id}"${a.pei?' checked':''}> PEI</label>
+  <input type="text" data-apel="${a.id}" value="${esc((a.apelidos||[]).join(', '))}" placeholder="Apelidos (ex.: Aninha, Cacá)" aria-label="Apelidos de ${esc(a.nome)}" style="width:210px;padding:4px 8px;font-size:14px">
   <button type="button" class="sm del" data-rm="${a.id}">Remover</button></span></li>`).join(''):'<li><small>Nenhum aluno ainda.</small></li>';
 }
 $('t-sel').addEventListener('change',renderAlunos);
@@ -411,8 +417,10 @@ $('t-add').addEventListener('click',async()=>{
 });
 $('t-alunos').addEventListener('change',async e=>{
   const t=turma($('t-sel').value);
-  const a=t.alunos.find(x=>x.id===(e.target.dataset.pron||e.target.dataset.pei));if(!a)return;
-  if(e.target.dataset.pron)a.pronome=e.target.value;else a.pei=e.target.checked;
+  const a=t.alunos.find(x=>x.id===(e.target.dataset.pron||e.target.dataset.pei||e.target.dataset.apel));if(!a)return;
+  if(e.target.dataset.pron)a.pronome=e.target.value;
+  else if(e.target.dataset.apel)a.apelidos=[...new Set(e.target.value.split(/[,;]/).map(x=>x.trim()).filter(x=>x.length>=2))].slice(0,8).map(x=>x.slice(0,40));
+  else a.pei=e.target.checked;
   await gravar();renderAlunos();
 });
 $('t-alunos').addEventListener('click',async e=>{
@@ -545,7 +553,7 @@ $('e-arquivo').addEventListener('change',async e=>{
 // ---------- Estilo: anonimização no navegador ----------
 let cands=[];
 function candidatos(texto){
-  const nomesCad=todosAlunos().flatMap(a=>a.nome.split(/\s+/)).filter(w=>w.length>=2);
+  const nomesCad=todosAlunos().flatMap(termosDoAluno).flatMap(w=>w.split(/\s+/)).filter(w=>w.length>=2);
   const meio=new Set(),inicio=new Set();
   const re=/(^|[\s"“(—-])([A-ZÀ-Ý][a-zà-ÿ]{2,})/gm;let m;
   while((m=re.exec(texto))){
@@ -595,7 +603,7 @@ function abrirGuia(est){
 $('e-gerar').addEventListener('click',async()=>{
   if(!$('e-conferi').checked){say('e-msg2','Marque a confirmação de que conferiu o texto.','err');return}
   const texto=$('e-limpo').value.trim();
-  const sobrou=todosAlunos().map(a=>a.nome.split(/\s+/)[0]).find(n=>n.length>2&&new RegExp(`(?<![A-Za-zÀ-ÿ])${escRe(n)}(?![A-Za-zÀ-ÿ])`,'i').test(texto));
+  const sobrou=todosAlunos().flatMap(a=>[a.nome.split(/\s+/)[0],...(a.apelidos||[])]).find(n=>n.length>2&&new RegExp(`(?<![A-Za-zÀ-ÿ])${escRe(n)}(?![A-Za-zÀ-ÿ])`,'i').test(texto));
   if(sobrou){say('e-msg2',`O texto ainda tem o nome "${sobrou}", que está cadastrado numa turma. Troque antes de continuar.`,'err');return}
   $('e-gerar').disabled=true;const t0=Date.now();const tk=setInterval(()=>say('e-msg2',`Criando seu estilo... ${Math.round((Date.now()-t0)/1000)} s`),1000);
   try{
@@ -617,12 +625,39 @@ $('e-salvar').addEventListener('click',async()=>{
 function fecharGuia(){editando=null;$('e-passo3').hidden=true;$('e-passo1').hidden=false;$('e-bruto').value='';$('e-limpo').value='';$('e-titulo').textContent='Criar estilo a partir de um relatório seu';say('e-msg1','')}
 $('e-cancelar').addEventListener('click',fecharGuia);
 function renderEstilos(){
-  $('e-lista').innerHTML=S.estilos.length?S.estilos.map(e=>`<li><span class="t"><b>${esc(e.nome)}</b><br><small>${esc(PUBLICOS[e.publico])} · ${esc(ETAPAS[e.etapa])} · ${esc(e.guia.tom)}</small></span><span><button type="button" class="sm" data-ed="${e.id}">Editar</button> <button type="button" class="sm del" data-rme="${e.id}">Apagar</button></span></li>`).join(''):'<li><small>Nenhum estilo ainda. Sem estilo, o relatório usa um tom descritivo e acolhedor padrão.</small></li>';
+  $('e-lista').innerHTML=S.estilos.length?S.estilos.map(e=>`<li><span class="t"><b>${esc(e.nome)}</b><br><small>${esc(PUBLICOS[e.publico])} · ${esc(ETAPAS[e.etapa])} · ${esc(e.guia.tom)}</small></span><span><button type="button" class="sm" data-ed="${e.id}">Editar</button> <button type="button" class="sm" data-exp="${e.id}">Exportar</button> <button type="button" class="sm del" data-rme="${e.id}">Apagar</button></span></li>`).join(''):'<li><small>Nenhum estilo ainda. Sem estilo, o relatório usa um tom descritivo e acolhedor padrão.</small></li>';
 }
 $('e-lista').addEventListener('click',async e=>{
   if(e.target.dataset.ed){abrirGuia(structuredClone(S.estilos.find(x=>x.id===e.target.dataset.ed)));return}
+  if(e.target.dataset.exp){exportarEstilo(S.estilos.find(x=>x.id===e.target.dataset.exp));return}
   const id=e.target.dataset.rme;if(!id||!confirm('Apagar este estilo?'))return;
   S.estilos=S.estilos.filter(x=>x.id!==id);await gravar();renderEstilos();
+});
+
+// Compartilhar estilo: só o guia, nunca dados de turma.
+function baixar(nome,obj){const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function exportarEstilo(e){
+  const slug=e.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'estilo';
+  baixar(`estilo-${slug}.json`,{formato:'professor-toolbox-estilo',versao:1,estilo:{nome:e.nome,publico:e.publico,etapa:e.etapa,guia:e.guia}});
+  say('e-msg0',`Estilo "${e.nome}" exportado. Envie o arquivo para quem vai usar.`,'ok');
+}
+$('e-importar').addEventListener('change',async ev=>{
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  try{
+    if(f.size>200000)throw new Error('Arquivo grande demais para um estilo.');
+    const arq=JSON.parse(await f.text());
+    if(arq.formato!=='professor-toolbox-estilo'||!arq.estilo?.guia)throw new Error('Este arquivo não é um estilo exportado pelo site.');
+    const e=arq.estilo,g=e.guia,t=(v,n=600)=>String(v??'').slice(0,n);
+    const guia={...Object.fromEntries(Object.keys(CAMPOS_GUIA).map(k=>[k,t(g[k])])),expressoes_tipicas:(Array.isArray(g.expressoes_tipicas)?g.expressoes_tipicas:[]).slice(0,12).map(x=>t(x,100)),trecho_exemplo:t(g.trecho_exemplo,800),ajustes:(Array.isArray(g.ajustes)?g.ajustes:[]).slice(0,6).map(x=>t(x,300))};
+    // Troca nomes cadastrados neste aparelho e aponta palavras com cara de nome para a professora conferir.
+    let trocas=0;const troca=v=>{let r=v;for(const a of todosAlunos())for(const w of termosDoAluno(a))r=r.replace(new RegExp(`(?<![A-Za-zÀ-ÿ\\[])${escRe(w)}(?![A-Za-zÀ-ÿ])`,'gi'),()=>{trocas++;return '[CRIANÇA]'});return mascarar(r).texto};
+    guia.trecho_exemplo=troca(guia.trecho_exemplo);guia.expressoes_tipicas=guia.expressoes_tipicas.map(troca);
+    const suspeitos=candidatos([guia.trecho_exemplo,...guia.expressoes_tipicas].join('. ')).filter(c=>c.on).map(c=>c.w);
+    abrirGuia({id:uid(),nome:t(e.nome,60)||'Estilo importado',publico:PUBLICOS[e.publico]?e.publico:'familia',etapa:ETAPAS[e.etapa]?e.etapa:'infantil',guia,criado:hoje()});
+    $('e-titulo').textContent='Estilo importado: confira antes de salvar';
+    say('e-msg3',[trocas?`Troquei ${trocas} nome(s) por [CRIANÇA].`:'',suspeitos.length?`Confira o trecho de exemplo: "${suspeitos.join('", "')}" parece nome de pessoa.`:'','Revise e clique em "Salvar estilo".'].filter(Boolean).join(' '),suspeitos.length?'err':'ok');
+    $('e-passo3').scrollIntoView({behavior:'smooth'});
+  }catch(err){say('e-msg0',err instanceof SyntaxError?'Arquivo inválido.':err.message,'err')}
 });
 
 // ---------- Backup (com senha opcional: PBKDF2 + AES-GCM) ----------
@@ -761,7 +796,7 @@ $('r-estrelas').addEventListener('click',async e=>{
 function anonimizar(texto,alunoId){
   let t=texto;const lista=todosAlunos().sort((a,b)=>(b.id===alunoId)-(a.id===alunoId)||b.nome.length-a.nome.length);
   for(const a of lista){const marca=a.id===alunoId?'[CRIANÇA]':'[COLEGA]';
-    const partes=[a.nome,...a.nome.split(/\s+/).filter(w=>w.length>=3)];
+    const partes=termosDoAluno(a);
     for(const w of partes)t=t.replace(new RegExp(`(?<![A-Za-zÀ-ÿ\\[])${escRe(w)}(?![A-Za-zÀ-ÿ])`,'gi'),marca)}
   return mascarar(t).texto;
 }
