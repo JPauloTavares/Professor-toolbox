@@ -1,7 +1,12 @@
 // Relatórios descritivos: constantes, esquema e prompt do guia de estilo.
 // Compartilhado entre a página (public/relatorios.html) e o servidor (functions/api/estilo.js).
 
-export const ETAPAS = { infantil: "Educação infantil", anos_iniciais: "Anos iniciais (1º ao 5º)" };
+export const ETAPAS = {
+  infantil: "Educação infantil",
+  anos_iniciais: "Anos iniciais (1º ao 5º)",
+  anos_finais: "Anos finais (6º ao 9º)",
+  ensino_medio: "Ensino médio",
+};
 export const PERIODOS = { bimestral: "Bimestral", trimestral: "Trimestral", semestral: "Semestral" };
 export const PUBLICOS = { escola: "Escola/coordenação", familia: "Família" };
 
@@ -23,6 +28,41 @@ export const AREAS = {
     ed_fisica: "Educação Física",
     convivencia: "Convivência e autonomia",
   },
+  anos_finais: {
+    portugues: "Língua Portuguesa",
+    matematica: "Matemática",
+    ciencias: "Ciências",
+    historia: "História",
+    geografia: "Geografia",
+    ingles: "Língua Inglesa",
+    arte: "Arte",
+    ed_fisica: "Educação Física",
+    convivencia: "Convivência e autonomia",
+  },
+  // Ensino médio: áreas do conhecimento da BNCC + projeto de vida.
+  ensino_medio: {
+    linguagens: "Linguagens e suas tecnologias",
+    matematica: "Matemática e suas tecnologias",
+    natureza: "Ciências da Natureza e suas tecnologias",
+    humanas: "Ciências Humanas e Sociais Aplicadas",
+    projeto_vida: "Projeto de vida",
+    convivencia: "Convivência e autonomia",
+  },
+};
+
+// Escala de estrelas: descreve o processo, não classifica a criança.
+export const ESTRELAS = {
+  1: "Iniciando",
+  2: "Em desenvolvimento",
+  3: "Faz com apoio ocasional",
+  4: "Faz com autonomia",
+};
+
+// Nomes dos períodos conforme a periodicidade da turma.
+export const NOMES_PERIODO = {
+  bimestral: ["1º bimestre", "2º bimestre", "3º bimestre", "4º bimestre"],
+  trimestral: ["1º trimestre", "2º trimestre", "3º trimestre"],
+  semestral: ["1º semestre", "2º semestre"],
 };
 
 export const LIMITE_MODELO = 12000; // caracteres de relatório-modelo enviados

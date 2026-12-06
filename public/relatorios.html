@@ -63,6 +63,22 @@ button[disabled]{opacity:.55;cursor:wait}
 .guia textarea{min-height:60px}
 .note{font-size:14px;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
 .foot{max-width:1100px;margin:0 auto;font-size:14px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:8px 0 4px;color:var(--muted)}
+.legend b{color:#c98a00;letter-spacing:1px}
+.comp{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.comp .nm{flex:1 1 220px}
+.comp small{color:var(--muted)}
+.stars{display:inline-flex;align-items:center;gap:2px}
+.stars button{min-height:40px;min-width:40px;padding:0;border:0;background:none;font-size:28px;line-height:1;color:var(--line);cursor:pointer}
+.stars button.on{color:#e0a100}
+.stars button:hover{color:#f3c443}
+.stars .lbl{font-size:13px;color:var(--muted);min-width:150px;margin-left:6px}
+.stars .clr{font-size:13px;min-width:auto;min-height:32px;padding:0 6px;color:var(--muted);font-family:inherit}
+h3.area{font-size:17px;margin:18px 0 0}
+table.grade{border-collapse:collapse;font-size:14px}
+table.grade th,table.grade td{border:1px solid var(--line);padding:5px 8px;text-align:center;white-space:nowrap}
+table.grade th:first-child,table.grade td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}
+table.grade td.vz{color:var(--red)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -78,6 +94,7 @@ button[disabled]{opacity:.55;cursor:wait}
 <div class="wrap">
 <div class="tabs" role="tablist">
 <button type="button" role="tab" data-tab="anot" aria-selected="true">Anotações</button>
+<button type="button" role="tab" data-tab="estrelas" aria-selected="false">Estrelas</button>
 <button type="button" role="tab" data-tab="turmas" aria-selected="false">Turmas e alunos</button>
 <button type="button" role="tab" data-tab="estilo" aria-selected="false">Meu estilo</button>
 <button type="button" role="tab" data-tab="backup" aria-selected="false">Backup</button>
@@ -110,6 +127,30 @@ button[disabled]{opacity:.55;cursor:wait}
 </div>
 </section>
 
+<!-- ESTRELAS -->
+<section id="tab-estrelas" hidden>
+<div class="panel">
+<h2>Estrelas por competência</h2>
+<p class="hint">Marque como a criança está em cada competência neste período. A escala descreve o processo de cada uma; não serve para comparar crianças.</p>
+<div class="legend" id="s-legenda"></div>
+<div id="s-semturma" class="note" hidden>Cadastre uma turma em "Turmas e alunos" para começar.</div>
+<div id="s-form">
+<div class="row">
+<div><label class="l" for="s-turma">Turma</label><select id="s-turma"></select></div>
+<div><label class="l" for="s-periodo">Período</label><select id="s-periodo"></select></div>
+<div><label class="l" for="s-aluno">Criança</label><select id="s-aluno"></select></div>
+</div>
+<div id="s-comps"></div>
+<div class="btns"><button type="button" id="s-ant">← Anterior</button><button type="button" id="s-prox">Próxima →</button><span class="msg" id="s-msg"></span></div>
+</div>
+</div>
+<div class="panel" id="s-resumo-p">
+<h2>Resumo da turma no período</h2>
+<p class="hint">Para a sua organização: mostra quem ainda não foi avaliado em cada competência.</p>
+<div style="overflow-x:auto"><table class="grade" id="s-grade"></table></div>
+</div>
+</section>
+
 <!-- TURMAS -->
 <section id="tab-turmas" hidden>
 <div class="panel">
@@ -118,6 +159,7 @@ button[disabled]{opacity:.55;cursor:wait}
 <div><label class="l" for="t-nome">Nome da turma</label><input type="text" id="t-nome" maxlength="60" placeholder="Ex.: Infantil 5 B — 2027"></div>
 <div><label class="l" for="t-etapa">Etapa</label><select id="t-etapa"></select></div>
 <div><label class="l" for="t-periodo">Relatório</label><select id="t-periodo"></select></div>
+<div><label class="l" for="t-ano">Ano letivo</label><input type="text" id="t-ano" inputmode="numeric" maxlength="4"></div>
 </div>
 <div class="btns"><button type="button" class="go" id="t-criar">Criar turma</button></div>
 </div>
@@ -128,7 +170,16 @@ button[disabled]{opacity:.55;cursor:wait}
 <label class="l" for="t-novos">Adicionar alunos (um nome por linha)</label>
 <textarea id="t-novos" placeholder="Ana Clara&#10;Pedro Henrique"></textarea>
 <p class="hint">Os nomes ficam só neste aparelho e nunca são enviados à IA: nos pedidos, a criança vira "[CRIANÇA]".</p>
-<div class="btns"><button type="button" class="go" id="t-add">Adicionar</button><button type="button" class="del" id="t-apagar">Apagar turma</button></div>
+<div class="btns"><button type="button" class="go" id="t-add">Adicionar</button></div>
+<h3>Competências avaliadas com estrelas</h3>
+<p class="hint">Cada campo ou área já vem com uma competência geral. Acrescente as que você acompanha (ex.: "Reconhece o próprio nome", "Resolve problemas de adição").</p>
+<div id="t-comps"></div>
+<div class="row" style="margin-top:8px">
+<div><label class="l" for="t-carea">Campo / área</label><select id="t-carea"></select></div>
+<div style="grid-column:span 2"><label class="l" for="t-cnome">Nova competência</label><input type="text" id="t-cnome" maxlength="120"></div>
+</div>
+<div class="btns"><button type="button" id="t-cadd">Adicionar competência</button></div>
+<div class="btns" style="margin-top:28px"><button type="button" class="del" id="t-apagar">Apagar turma</button></div>
 </div>
 </section>
 
@@ -203,7 +254,7 @@ button[disabled]{opacity:.55;cursor:wait}
 <p class="band foot">Protótipo. As anotações, os nomes e os estilos ficam só neste navegador. Para criar o estilo, o relatório-modelo é enviado sem nomes a um serviço de IA (via OpenRouter) e não é guardado pelo site. <a href="privacidade.html">Política de privacidade</a>.</p>
 
 <script type="module">
-import {ETAPAS,PERIODOS,PUBLICOS,AREAS,CAMPOS_GUIA,NAO_NOMES,LIMITE_MODELO} from './relatorios-comum.js';
+import {ETAPAS,PERIODOS,PUBLICOS,AREAS,CAMPOS_GUIA,NAO_NOMES,LIMITE_MODELO,ESTRELAS,NOMES_PERIODO} from './relatorios-comum.js';
 import {mascarar} from './prompt.js';
 {
 const $=id=>document.getElementById(id);
@@ -215,7 +266,14 @@ const fmt=d=>d?new Date(d+(d.length===10?'T12:00':'')).toLocaleDateString('pt-BR
 const say=(id,t,tipo)=>{$(id).textContent=t;$(id).className='msg'+(tipo?' '+tipo:'')};
 
 // ---------- Armazenamento local (IndexedDB) ----------
-const VAZIO=()=>({versao:1,turmas:[],anotacoes:[],estilos:[],ultimoBackup:null,ultimaTurma:null});
+const VAZIO=()=>({versao:1,turmas:[],anotacoes:[],estilos:[],estrelas:[],ultimoBackup:null,ultimaTurma:null});
+// Garante campos novos em turmas antigas (competências e ano letivo).
+function garantir(t){
+  if(!t.ano)t.ano=String(new Date().getFullYear());
+  if(!Array.isArray(t.competencias))t.competencias=Object.entries(AREAS[t.etapa]||{}).map(([k,v])=>({id:uid(),area:k,nome:`${v} (geral)`}));
+  if(t.periodoAtual==null)t.periodoAtual=0;
+  return t;
+}
 function abrirDB(){return new Promise((ok,falha)=>{const r=indexedDB.open('professor-toolbox',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>falha(r.error)})}
 const dbp=abrirDB();
 async function ler(){const db=await dbp;return new Promise((ok,falha)=>{const r=db.transaction('kv').objectStore('kv').get('estado');r.onsuccess=()=>ok(r.result||VAZIO());r.onerror=()=>falha(r.error)})}
@@ -225,7 +283,7 @@ const turma=id=>S.turmas.find(t=>t.id===id);
 const todosAlunos=()=>S.turmas.flatMap(t=>t.alunos.map(a=>({...a,turma:t})));
 
 // ---------- Abas ----------
-function aba(t){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['anot','turmas','estilo','backup'].forEach(k=>$('tab-'+k).hidden=k!==t);if(t==='backup')infoBackup()}
+function aba(t){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['anot','estrelas','turmas','estilo','backup'].forEach(k=>$('tab-'+k).hidden=k!==t);if(t==='backup')infoBackup()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>aba(b.dataset.tab)));
 document.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click',()=>aba(b.dataset.ir)));
 
@@ -239,13 +297,35 @@ function lembrete(){
 // ---------- Turmas ----------
 $('t-etapa').innerHTML=opts(ETAPAS,'infantil');
 $('t-periodo').innerHTML=opts(PERIODOS,'semestral');
+// Em novembro e dezembro, a professora costuma montar as turmas do ano seguinte.
+const anoPadrao=()=>String(new Date().getFullYear()+(new Date().getMonth()>=10?1:0));
+$('t-ano').value=anoPadrao();
 $('t-criar').addEventListener('click',async()=>{
   const nome=$('t-nome').value.trim();if(!nome){$('t-nome').focus();return}
-  const t={id:uid(),nome,etapa:$('t-etapa').value,periodo:$('t-periodo').value,alunos:[]};
+  const t=garantir({id:uid(),nome,etapa:$('t-etapa').value,periodo:$('t-periodo').value,ano:($('t-ano').value.trim()||anoPadrao()).slice(0,4),alunos:[]});
   S.turmas.push(t);S.ultimaTurma=t.id;await gravar();$('t-nome').value='';render();$('t-sel').value=t.id;renderAlunos();$('t-novos').focus();
 });
-function renderAlunos(){
+function renderComps(){
   const t=turma($('t-sel').value);if(!t)return;
+  const areas=AREAS[t.etapa];
+  $('t-carea').innerHTML=opts(areas);
+  $('t-comps').innerHTML=Object.entries(areas).map(([k,v])=>{
+    const cs=t.competencias.filter(c=>c.area===k);
+    return `<h3 class="area">${esc(v)}</h3><ul class="list">${cs.map(c=>`<li><span class="t">${esc(c.nome)}</span><button type="button" class="sm del" data-rmc="${c.id}">Remover</button></li>`).join('')||'<li><small>Nenhuma competência.</small></li>'}</ul>`;
+  }).join('');
+}
+$('t-cadd').addEventListener('click',async()=>{
+  const t=turma($('t-sel').value);const nome=$('t-cnome').value.trim();if(!t||!nome){$('t-cnome').focus();return}
+  t.competencias.push({id:uid(),area:$('t-carea').value,nome:nome.slice(0,120)});await gravar();$('t-cnome').value='';renderComps();renderEstrelas();
+});
+$('t-comps').addEventListener('click',async e=>{
+  const id=e.target.dataset.rmc;if(!id)return;const t=turma($('t-sel').value);
+  const n=S.estrelas.filter(x=>x.comp===id).length;
+  if(!confirm(`Remover esta competência${n?` e ${n} avaliação(ões) com estrelas`:''}?`))return;
+  t.competencias=t.competencias.filter(c=>c.id!==id);S.estrelas=S.estrelas.filter(x=>x.comp!==id);await gravar();renderComps();renderEstrelas();
+});
+function renderAlunos(){
+  const t=turma($('t-sel').value);if(!t)return;renderComps();
   $('t-alunos').innerHTML=t.alunos.length?t.alunos.map(a=>`<li><span class="t"><b>${esc(a.nome)}</b> <small>${a.pronome==='ela'?'ela':a.pronome==='ele'?'ele':'sem pronome'}${a.pei?' · tem PEI':''}</small></span>
   <span><select data-pron="${a.id}" aria-label="Pronome de ${esc(a.nome)}" style="width:auto;padding:4px 8px">${opts({ela:'ela',ele:'ele',neutro:'neutro'},a.pronome)}</select>
   <label style="font-size:14px;margin:0 8px"><input type="checkbox" data-pei="${a.id}"${a.pei?' checked':''}> PEI</label>
@@ -271,14 +351,14 @@ $('t-alunos').addEventListener('click',async e=>{
   const n=S.anotacoes.filter(x=>x.alunos.includes(id)).length;
   if(!confirm(`Remover ${a.nome}${n?` e tirar a criança de ${n} anotação(ões)`:''}?`))return;
   t.alunos=t.alunos.filter(x=>x.id!==id);
-  S.anotacoes.forEach(x=>x.alunos=x.alunos.filter(y=>y!==id));S.anotacoes=S.anotacoes.filter(x=>x.alunos.length);
+  S.anotacoes.forEach(x=>x.alunos=x.alunos.filter(y=>y!==id));S.anotacoes=S.anotacoes.filter(x=>x.alunos.length);S.estrelas=S.estrelas.filter(x=>x.aluno!==id);
   await gravar();render();
 });
 $('t-apagar').addEventListener('click',async()=>{
   const t=turma($('t-sel').value);if(!t)return;
   if(!confirm(`Apagar a turma "${t.nome}", seus ${t.alunos.length} alunos e todas as anotações deles? Não dá para desfazer.`))return;
   const ids=new Set(t.alunos.map(a=>a.id));
-  S.turmas=S.turmas.filter(x=>x.id!==t.id);S.anotacoes=S.anotacoes.filter(x=>!x.alunos.some(a=>ids.has(a)));
+  S.turmas=S.turmas.filter(x=>x.id!==t.id);S.anotacoes=S.anotacoes.filter(x=>!x.alunos.some(a=>ids.has(a)));S.estrelas=S.estrelas.filter(x=>!ids.has(x.aluno));
   await gravar();render();
 });
 
@@ -481,7 +561,7 @@ const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function chave(senha,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 function infoBackup(){
   const n=S.anotacoes.length,a=todosAlunos().length;
-  $('b-info').textContent=`Neste aparelho: ${S.turmas.length} turma(s), ${a} aluno(s), ${n} anotação(ões), ${S.estilos.length} estilo(s). Último backup: ${S.ultimoBackup?new Date(S.ultimoBackup).toLocaleDateString('pt-BR'):'nunca'}.`;
+  $('b-info').textContent=`Neste aparelho: ${S.turmas.length} turma(s), ${a} aluno(s), ${n} anotação(ões), ${S.estilos.length} estilo(s), ${S.estrelas.length} avaliação(ões) com estrelas. Último backup: ${S.ultimoBackup?new Date(S.ultimoBackup).toLocaleDateString('pt-BR'):'nunca'}.`;
 }
 $('b-exportar').addEventListener('click',async()=>{
   const senha=$('b-senha').value;
@@ -509,7 +589,7 @@ $('b-arquivo').addEventListener('change',async e=>{
     }
     if(!Array.isArray(dados?.turmas))throw new Error('Backup sem dados válidos.');
     if(!confirm(`Restaurar ${dados.turmas.length} turma(s) e ${dados.anotacoes.length} anotação(ões)? Isso substitui tudo o que está neste aparelho.`))return;
-    S={...VAZIO(),...dados,ultimoBackup:new Date().toISOString()};await gravar();render();say('b-msg','Backup restaurado.','ok');
+    S={...VAZIO(),...dados,ultimoBackup:new Date().toISOString()};S.turmas.forEach(garantir);await gravar();render();say('b-msg','Backup restaurado.','ok');
   }catch(err){say('b-msg',err.message,'err')}
 });
 $('b-limpar').addEventListener('click',async()=>{
@@ -517,18 +597,59 @@ $('b-limpar').addEventListener('click',async()=>{
   S=VAZIO();await gravar();render();say('b-msg','Tudo apagado deste aparelho.','ok');
 });
 
+// ---------- Estrelas ----------
+$('s-legenda').innerHTML=Object.entries(ESTRELAS).map(([n,v])=>`<span><b>${'★'.repeat(+n)}</b> ${esc(v)}</span>`).join('');
+const nota=(aluno,comp,per)=>S.estrelas.find(x=>x.aluno===aluno&&x.comp===comp&&x.periodo===per);
+function renderEstrelas(){
+  const t=turma($('s-turma').value);
+  $('s-semturma').hidden=!!t;$('s-form').hidden=!t;$('s-resumo-p').hidden=!t;if(!t)return;
+  const nomes=NOMES_PERIODO[t.periodo]||NOMES_PERIODO.semestral;
+  const per=Math.min(t.periodoAtual||0,nomes.length-1);
+  $('s-periodo').innerHTML=nomes.map((n,i)=>`<option value="${i}"${i===per?' selected':''}>${esc(n)} de ${esc(t.ano)}</option>`).join('');
+  const prev=$('s-aluno').value;
+  $('s-aluno').innerHTML=t.alunos.map(a=>`<option value="${a.id}">${esc(a.nome)}</option>`).join('');
+  if(prev&&t.alunos.some(a=>a.id===prev))$('s-aluno').value=prev;
+  const al=$('s-aluno').value;const areas=AREAS[t.etapa];
+  if(!al){$('s-comps').innerHTML='<p class="hint">Adicione alunos em "Turmas e alunos".</p>';$('s-grade').innerHTML='';return}
+  $('s-comps').innerHTML=Object.entries(areas).map(([k,v])=>{
+    const cs=t.competencias.filter(c=>c.area===k);if(!cs.length)return '';
+    const nAnot=S.anotacoes.filter(x=>x.alunos.includes(al)&&x.area===k).length;
+    return `<h3 class="area">${esc(v)} <small style="font-weight:400;color:var(--muted);font-size:13px">· ${nAnot} anotação(ões)</small></h3>`+cs.map(c=>{
+      const n=nota(al,c.id,per)?.estrelas||0;
+      return `<div class="comp"><span class="nm">${esc(c.nome)}</span><span class="stars" role="group" aria-label="${esc(c.nome)}">${[1,2,3,4].map(i=>`<button type="button" class="${i<=n?'on':''}" data-comp="${c.id}" data-n="${i}" aria-pressed="${i===n}" aria-label="${i} estrela(s): ${esc(ESTRELAS[i])}" title="${esc(ESTRELAS[i])}">★</button>`).join('')}<span class="lbl">${n?esc(ESTRELAS[n]):'Não avaliado'}</span>${n?`<button type="button" class="clr" data-comp="${c.id}" data-n="0">limpar</button>`:''}</span></div>`;
+    }).join('');
+  }).join('');
+  // Resumo da turma
+  const cs=t.competencias;
+  $('s-grade').innerHTML=`<tr><th>Criança</th>${cs.map(c=>`<th title="${esc(c.nome)}">${esc(c.nome.length>18?c.nome.slice(0,17)+'…':c.nome)}</th>`).join('')}</tr>`+
+    t.alunos.map(a=>`<tr><td>${esc(a.nome)}</td>${cs.map(c=>{const n=nota(a.id,c.id,per)?.estrelas;return n?`<td title="${esc(ESTRELAS[n])}">${'★'.repeat(n)}</td>`:'<td class="vz">–</td>'}).join('')}</tr>`).join('');
+}
+$('s-turma').addEventListener('change',async()=>{say('s-msg','');S.ultimaTurma=$('s-turma').value;await gravar();renderEstrelas()});
+$('s-periodo').addEventListener('change',async()=>{const t=turma($('s-turma').value);t.periodoAtual=+$('s-periodo').value;await gravar();renderEstrelas()});
+$('s-aluno').addEventListener('change',()=>{say('s-msg','');renderEstrelas()});
+$('s-comps').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-comp]');if(!b)return;
+  const t=turma($('s-turma').value);const al=$('s-aluno').value;const per=+$('s-periodo').value;const n=+b.dataset.n;
+  S.estrelas=S.estrelas.filter(x=>!(x.aluno===al&&x.comp===b.dataset.comp&&x.periodo===per));
+  if(n)S.estrelas.push({aluno:al,comp:b.dataset.comp,turma:t.id,periodo:per,estrelas:n,data:hoje()});
+  await gravar();renderEstrelas();
+  document.querySelector(`[data-comp="${b.dataset.comp}"][data-n="${n||1}"]`)?.focus();
+});
+function mover(d){const s=$('s-aluno');const i=s.selectedIndex+d;if(i>=0&&i<s.options.length){s.selectedIndex=i;renderEstrelas();say('s-msg','')}else say('s-msg',d>0?'Esta é a última criança.':'Esta é a primeira criança.')}
+$('s-ant').addEventListener('click',()=>mover(-1));$('s-prox').addEventListener('click',()=>mover(1));
+
 // ---------- Render geral ----------
 function render(){
   const tem=S.turmas.length>0;
   const tOpts=S.turmas.map(t=>`<option value="${t.id}">${esc(t.nome)} · ${esc(ETAPAS[t.etapa])}</option>`).join('');
   const prevA=S.ultimaTurma&&turma(S.ultimaTurma)?S.ultimaTurma:S.turmas[0]?.id;const prevT=$('t-sel').value;
-  $('a-turma').innerHTML=tOpts;$('t-sel').innerHTML=tOpts;
-  if(prevA)$('a-turma').value=prevA;if(prevT&&turma(prevT))$('t-sel').value=prevT;
+  $('a-turma').innerHTML=tOpts;$('t-sel').innerHTML=tOpts;$('s-turma').innerHTML=tOpts;
+  if(prevA){$('a-turma').value=prevA;$('s-turma').value=prevA}if(prevT&&turma(prevT))$('t-sel').value=prevT;
   $('semturma').hidden=tem;$('anotform').hidden=!tem;$('t-painel').hidden=!tem;
   if(tem){renderAnotForm();renderAlunos()}else{$('v-aluno').innerHTML='';renderLista()}
-  renderEstilos();infoBackup();lembrete();
+  renderEstilos();renderEstrelas();infoBackup();lembrete();
 }
-S={...VAZIO(),...await ler()};
+S={...VAZIO(),...await ler()};S.turmas.forEach(garantir);
 navigator.storage?.persist?.();
 render();
 if(!S.turmas.length)aba('turmas');
