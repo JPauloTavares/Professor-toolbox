@@ -42,29 +42,38 @@ export async function onRequestPost({ request, env }) {
   if (!d.areas.some((a) => a.anotacoes.length || a.estrelas.length)) return json({ erro: "sem_registros" }, 400);
 
   const { modelos, modoTeste } = escolherModelos(env);
-  const { erro, corpo, texto } = await chamarIA(env, {
-    modelos, modoTeste, max_tokens: 6000,
-    ...(modoTeste
-      ? { response_format: { type: "json_object" } }
-      : { response_format: { type: "json_schema", json_schema: { name: "relatorio", strict: true, schema: SCHEMA_RELATORIO } } }),
-    messages: [{ role: "user", content: promptRelatorio(d) + (modoTeste ? `\n\nResponda só com JSON neste esquema:\n${JSON.stringify(SCHEMA_RELATORIO)}` : "") }],
-  });
-  if (erro) return erro;
-  try {
-    const a = texto.indexOf("{"), b = texto.lastIndexOf("}");
-    const r = JSON.parse(texto.slice(a, b + 1));
-    const par = (p) => ({ texto: String(p?.texto ?? ""), fontes: Array.isArray(p?.fontes) ? p.fontes.map(String) : [] });
-    const rel = {
-      abertura: par(r.abertura), fechamento: par(r.fechamento),
-      secoes: (Array.isArray(r.secoes) ? r.secoes : []).map((s) => ({ area: String(s.area ?? ""), titulo: String(s.titulo ?? ""), paragrafos: (Array.isArray(s.paragrafos) ? s.paragrafos : []).map(par) })),
-      alertas: Array.isArray(r.alertas) ? r.alertas.map(String).slice(0, 8) : [],
-    };
-    if (!rel.secoes.length) throw new Error("sem seções");
-    const checagens = checarRelatorio(rel, d);
-    console.log(`relatorio modelo=${corpo.model} tokens=${corpo.usage?.total_tokens ?? "?"} alertas=${checagens.length}`);
-    return json({ ...rel, _modo: modoTeste ? "teste" : "privado" });
-  } catch (e) {
-    console.error(`Relatório inválido de ${corpo?.model}:`, e.message);
-    return json({ erro: "falha_ia" }, 502);
+  // Modelos grátis às vezes devolvem JSON quebrado ou falham de forma passageira: tenta 2 vezes.
+  let ultimo = json({ erro: "falha_ia" }, 502);
+  for (let tentativa = 1; tentativa <= 2; tentativa++) {
+    const { erro, corpo, texto } = await chamarIA(env, {
+      modelos, modoTeste, max_tokens: 6000,
+      ...(modoTeste
+        ? { response_format: { type: "json_object" } }
+        : { response_format: { type: "json_schema", json_schema: { name: "relatorio", strict: true, schema: SCHEMA_RELATORIO } } }),
+      messages: [{ role: "user", content: promptRelatorio(d) + (modoTeste ? `\n\nResponda só com JSON neste esquema:\n${JSON.stringify(SCHEMA_RELATORIO)}` : "") }],
+    });
+    if (erro) {
+      // Erros de configuração, créditos ou limite não melhoram tentando de novo.
+      if (erro.status !== 502) return erro;
+      ultimo = erro;
+      continue;
+    }
+    try {
+      const a = texto.indexOf("{"), b = texto.lastIndexOf("}");
+      const r = JSON.parse(texto.slice(a, b + 1));
+      const par = (p) => ({ texto: String(p?.texto ?? ""), fontes: Array.isArray(p?.fontes) ? p.fontes.map(String) : [] });
+      const rel = {
+        abertura: par(r.abertura), fechamento: par(r.fechamento),
+        secoes: (Array.isArray(r.secoes) ? r.secoes : []).map((s) => ({ area: String(s.area ?? ""), titulo: String(s.titulo ?? ""), paragrafos: (Array.isArray(s.paragrafos) ? s.paragrafos : []).map(par) })),
+        alertas: Array.isArray(r.alertas) ? r.alertas.map(String).slice(0, 8) : [],
+      };
+      if (!rel.secoes.length) throw new Error("sem seções");
+      const checagens = checarRelatorio(rel, d);
+      console.log(`relatorio modelo=${corpo.model} tentativa=${tentativa} tokens=${corpo.usage?.total_tokens ?? "?"} alertas=${checagens.length}`);
+      return json({ ...rel, _modo: modoTeste ? "teste" : "privado" });
+    } catch (e) {
+      console.error(`Relatório inválido de ${corpo?.model} (tentativa ${tentativa}):`, e.message);
+    }
   }
+  return ultimo;
 }
