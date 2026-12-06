@@ -79,6 +79,26 @@ table.grade{border-collapse:collapse;font-size:14px}
 table.grade th,table.grade td{border:1px solid var(--line);padding:5px 8px;text-align:center;white-space:nowrap}
 table.grade th:first-child,table.grade td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}
 table.grade td.vz{color:var(--red)}
+.draft{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--red);margin:6px 0 10px}
+.warnbox{background:#fff7d6;color:#3d3200;border:1.5px solid #e0ad12;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:15px}
+.warnbox ul{margin:4px 0 0;padding-left:20px}
+.sec{margin-top:18px}
+.sec input.tit{font:600 18px Lexend,system-ui,sans-serif}
+.par{margin-top:8px}
+.par textarea{min-height:80px;overflow:hidden}
+.fontes{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0;font-size:13px;color:var(--muted)}
+.fontes span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fontes span.sem{border-color:var(--red);color:var(--red)}
+.doc{background:#fff;color:#1b2030;border-radius:6px;padding:36px 40px;font:16px/1.65 "Atkinson Hyperlegible",system-ui,sans-serif;box-shadow:0 10px 30px -12px rgba(20,30,70,.35)}
+.doc h1{font:600 24px Lexend,sans-serif;margin:0 0 4px}
+.doc h2{font:600 18px Lexend,sans-serif;margin:22px 0 6px}
+.doc .meta{color:#4a5266;font-size:15px;margin:0 0 14px}
+.doc table{border-collapse:collapse;width:100%;font-size:15px;margin-top:6px}
+.doc th,.doc td{border:1px solid #c9cfdc;padding:6px 10px;text-align:left}
+.doc td.st{white-space:nowrap;color:#b07800}
+.doc .ass{margin-top:48px;display:flex;flex-wrap:wrap;gap:24px 60px}
+.doc .ass div{border-top:1px solid #1b2030;padding-top:4px;min-width:220px;font-size:14px}
+@media print{body *{visibility:hidden}#r-doc,#r-doc *{visibility:visible}#r-doc{position:absolute;inset:0 auto auto 0;width:100%;box-shadow:none;padding:0}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -95,6 +115,7 @@ table.grade td.vz{color:var(--red)}
 <div class="tabs" role="tablist">
 <button type="button" role="tab" data-tab="anot" aria-selected="true">Anotações</button>
 <button type="button" role="tab" data-tab="estrelas" aria-selected="false">Estrelas</button>
+<button type="button" role="tab" data-tab="relatorio" aria-selected="false">Relatório</button>
 <button type="button" role="tab" data-tab="turmas" aria-selected="false">Turmas e alunos</button>
 <button type="button" role="tab" data-tab="estilo" aria-selected="false">Meu estilo</button>
 <button type="button" role="tab" data-tab="backup" aria-selected="false">Backup</button>
@@ -151,6 +172,51 @@ table.grade td.vz{color:var(--red)}
 </div>
 </section>
 
+<!-- RELATÓRIO -->
+<section id="tab-relatorio" hidden>
+<div class="panel">
+<h2>Gerar relatório</h2>
+<div id="r-semturma" class="note" hidden>Cadastre uma turma em "Turmas e alunos" para começar.</div>
+<div id="r-form">
+<div class="row">
+<div><label class="l" for="r-turma">Turma</label><select id="r-turma"></select></div>
+<div><label class="l" for="r-periodo">Período</label><select id="r-periodo"></select></div>
+<div><label class="l" for="r-aluno">Criança</label><select id="r-aluno"></select></div>
+</div>
+<div class="row">
+<div><label class="l" for="r-publico">Para</label><select id="r-publico"></select></div>
+<div><label class="l" for="r-estilo">Estilo</label><select id="r-estilo"></select></div>
+<div><label class="l" for="r-de">Anotações de</label><input type="date" id="r-de"></div>
+<div><label class="l" for="r-ate">até</label><input type="date" id="r-ate"></div>
+</div>
+<p class="hint" id="r-resumo"></p>
+<h3>Quadro de estrelas deste período</h3>
+<p class="hint" style="margin-top:0">Você pode alterar aqui; a mudança vale também na aba Estrelas.</p>
+<div id="r-estrelas"></div>
+<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:15px"><input type="checkbox" id="r-quadro" checked> Incluir o quadro de estrelas no relatório</label>
+<div class="btns"><button type="button" class="go" id="r-gerar">Gerar rascunho</button><span class="msg" id="r-msg"></span></div>
+</div>
+</div>
+
+<div class="panel" id="r-editor" hidden>
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center">
+<h2 style="margin:0">Rascunho</h2>
+<div class="btns" style="margin:0"><button type="button" id="r-ver">Visualizar e imprimir</button><button type="button" id="r-copiar">Copiar para Word/Docs</button></div>
+</div>
+<p class="draft">Rascunho para sua revisão. Confira cada parágrafo com as anotações de origem.</p>
+<div id="r-modo" class="note" hidden></div>
+<div id="r-mudou" class="warnbox" hidden></div>
+<div id="r-alertas" class="warnbox" hidden></div>
+<div id="r-texto"></div>
+<p class="msg" id="r-msg2"></p>
+</div>
+
+<div class="panel" id="r-previa" hidden>
+<div class="btns" style="margin:0 0 12px"><button type="button" class="go" id="r-imprimir">Imprimir / salvar PDF</button><button type="button" id="r-fechar">Fechar visualização</button></div>
+<article id="r-doc" class="doc"></article>
+</div>
+</section>
+
 <!-- TURMAS -->
 <section id="tab-turmas" hidden>
 <div class="panel">
@@ -160,11 +226,13 @@ table.grade td.vz{color:var(--red)}
 <div><label class="l" for="t-etapa">Etapa</label><select id="t-etapa"></select></div>
 <div><label class="l" for="t-periodo">Relatório</label><select id="t-periodo"></select></div>
 <div><label class="l" for="t-ano">Ano letivo</label><input type="text" id="t-ano" inputmode="numeric" maxlength="4"></div>
+<div><label class="l" for="t-prof">Professora (aparece na assinatura)</label><input type="text" id="t-prof" maxlength="80"></div>
 </div>
 <div class="btns"><button type="button" class="go" id="t-criar">Criar turma</button></div>
 </div>
 <div class="panel" id="t-painel" hidden>
 <div class="row"><div><label class="l" for="t-sel">Turma</label><select id="t-sel"></select></div></div>
+<label class="l" for="t-profed">Professora (aparece na assinatura do relatório)</label><input type="text" id="t-profed" maxlength="80">
 <h3>Alunos</h3>
 <ul class="list" id="t-alunos"></ul>
 <label class="l" for="t-novos">Adicionar alunos (um nome por linha)</label>
@@ -254,7 +322,7 @@ table.grade td.vz{color:var(--red)}
 <p class="band foot">Protótipo. As anotações, os nomes e os estilos ficam só neste navegador. Para criar o estilo, o relatório-modelo é enviado sem nomes a um serviço de IA (via OpenRouter) e não é guardado pelo site. <a href="privacidade.html">Política de privacidade</a>.</p>
 
 <script type="module">
-import {ETAPAS,PERIODOS,PUBLICOS,AREAS,CAMPOS_GUIA,NAO_NOMES,LIMITE_MODELO,ESTRELAS,NOMES_PERIODO} from './relatorios-comum.js';
+import {ETAPAS,PERIODOS,PUBLICOS,AREAS,CAMPOS_GUIA,NAO_NOMES,LIMITE_MODELO,ESTRELAS,NOMES_PERIODO,intervaloPeriodo,checarRelatorio} from './relatorios-comum.js';
 import {mascarar} from './prompt.js';
 {
 const $=id=>document.getElementById(id);
@@ -266,7 +334,7 @@ const fmt=d=>d?new Date(d+(d.length===10?'T12:00':'')).toLocaleDateString('pt-BR
 const say=(id,t,tipo)=>{$(id).textContent=t;$(id).className='msg'+(tipo?' '+tipo:'')};
 
 // ---------- Armazenamento local (IndexedDB) ----------
-const VAZIO=()=>({versao:1,turmas:[],anotacoes:[],estilos:[],estrelas:[],ultimoBackup:null,ultimaTurma:null});
+const VAZIO=()=>({versao:1,turmas:[],anotacoes:[],estilos:[],estrelas:[],relatorios:[],ultimoBackup:null,ultimaTurma:null});
 // Garante campos novos em turmas antigas (competências e ano letivo).
 function garantir(t){
   if(!t.ano)t.ano=String(new Date().getFullYear());
@@ -283,7 +351,7 @@ const turma=id=>S.turmas.find(t=>t.id===id);
 const todosAlunos=()=>S.turmas.flatMap(t=>t.alunos.map(a=>({...a,turma:t})));
 
 // ---------- Abas ----------
-function aba(t){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['anot','estrelas','turmas','estilo','backup'].forEach(k=>$('tab-'+k).hidden=k!==t);if(t==='backup')infoBackup()}
+function aba(t){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['anot','estrelas','relatorio','turmas','estilo','backup'].forEach(k=>$('tab-'+k).hidden=k!==t);if(t==='backup')infoBackup();if(t==='relatorio')renderRelForm();if(t==='estrelas')renderEstrelas()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>aba(b.dataset.tab)));
 document.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click',()=>aba(b.dataset.ir)));
 
@@ -302,7 +370,7 @@ const anoPadrao=()=>String(new Date().getFullYear()+(new Date().getMonth()>=10?1
 $('t-ano').value=anoPadrao();
 $('t-criar').addEventListener('click',async()=>{
   const nome=$('t-nome').value.trim();if(!nome){$('t-nome').focus();return}
-  const t=garantir({id:uid(),nome,etapa:$('t-etapa').value,periodo:$('t-periodo').value,ano:($('t-ano').value.trim()||anoPadrao()).slice(0,4),alunos:[]});
+  const t=garantir({id:uid(),nome,professora:$('t-prof').value.trim(),etapa:$('t-etapa').value,periodo:$('t-periodo').value,ano:($('t-ano').value.trim()||anoPadrao()).slice(0,4),alunos:[]});
   S.turmas.push(t);S.ultimaTurma=t.id;await gravar();$('t-nome').value='';render();$('t-sel').value=t.id;renderAlunos();$('t-novos').focus();
 });
 function renderComps(){
@@ -326,12 +394,14 @@ $('t-comps').addEventListener('click',async e=>{
 });
 function renderAlunos(){
   const t=turma($('t-sel').value);if(!t)return;renderComps();
+  $('t-profed').value=t.professora||'';
   $('t-alunos').innerHTML=t.alunos.length?t.alunos.map(a=>`<li><span class="t"><b>${esc(a.nome)}</b> <small>${a.pronome==='ela'?'ela':a.pronome==='ele'?'ele':'sem pronome'}${a.pei?' · tem PEI':''}</small></span>
   <span><select data-pron="${a.id}" aria-label="Pronome de ${esc(a.nome)}" style="width:auto;padding:4px 8px">${opts({ela:'ela',ele:'ele',neutro:'neutro'},a.pronome)}</select>
   <label style="font-size:14px;margin:0 8px"><input type="checkbox" data-pei="${a.id}"${a.pei?' checked':''}> PEI</label>
   <button type="button" class="sm del" data-rm="${a.id}">Remover</button></span></li>`).join(''):'<li><small>Nenhum aluno ainda.</small></li>';
 }
 $('t-sel').addEventListener('change',renderAlunos);
+$('t-profed').addEventListener('change',async()=>{const t=turma($('t-sel').value);if(!t)return;t.professora=$('t-profed').value.trim();await gravar()});
 $('t-add').addEventListener('click',async()=>{
   const t=turma($('t-sel').value);if(!t)return;
   const nomes=$('t-novos').value.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -351,14 +421,14 @@ $('t-alunos').addEventListener('click',async e=>{
   const n=S.anotacoes.filter(x=>x.alunos.includes(id)).length;
   if(!confirm(`Remover ${a.nome}${n?` e tirar a criança de ${n} anotação(ões)`:''}?`))return;
   t.alunos=t.alunos.filter(x=>x.id!==id);
-  S.anotacoes.forEach(x=>x.alunos=x.alunos.filter(y=>y!==id));S.anotacoes=S.anotacoes.filter(x=>x.alunos.length);S.estrelas=S.estrelas.filter(x=>x.aluno!==id);
+  S.anotacoes.forEach(x=>x.alunos=x.alunos.filter(y=>y!==id));S.anotacoes=S.anotacoes.filter(x=>x.alunos.length);S.estrelas=S.estrelas.filter(x=>x.aluno!==id);S.relatorios=S.relatorios.filter(x=>x.aluno!==id);
   await gravar();render();
 });
 $('t-apagar').addEventListener('click',async()=>{
   const t=turma($('t-sel').value);if(!t)return;
   if(!confirm(`Apagar a turma "${t.nome}", seus ${t.alunos.length} alunos e todas as anotações deles? Não dá para desfazer.`))return;
   const ids=new Set(t.alunos.map(a=>a.id));
-  S.turmas=S.turmas.filter(x=>x.id!==t.id);S.anotacoes=S.anotacoes.filter(x=>!x.alunos.some(a=>ids.has(a)));S.estrelas=S.estrelas.filter(x=>!ids.has(x.aluno));
+  S.turmas=S.turmas.filter(x=>x.id!==t.id);S.anotacoes=S.anotacoes.filter(x=>!x.alunos.some(a=>ids.has(a)));S.estrelas=S.estrelas.filter(x=>!ids.has(x.aluno));S.relatorios=S.relatorios.filter(x=>x.turma!==t.id);
   await gravar();render();
 });
 
@@ -561,7 +631,7 @@ const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function chave(senha,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 function infoBackup(){
   const n=S.anotacoes.length,a=todosAlunos().length;
-  $('b-info').textContent=`Neste aparelho: ${S.turmas.length} turma(s), ${a} aluno(s), ${n} anotação(ões), ${S.estilos.length} estilo(s), ${S.estrelas.length} avaliação(ões) com estrelas. Último backup: ${S.ultimoBackup?new Date(S.ultimoBackup).toLocaleDateString('pt-BR'):'nunca'}.`;
+  $('b-info').textContent=`Neste aparelho: ${S.turmas.length} turma(s), ${a} aluno(s), ${n} anotação(ões), ${S.estilos.length} estilo(s), ${S.estrelas.length} avaliação(ões) com estrelas, ${S.relatorios.length} relatório(s). Último backup: ${S.ultimoBackup?new Date(S.ultimoBackup).toLocaleDateString('pt-BR'):'nunca'}.`;
 }
 $('b-exportar').addEventListener('click',async()=>{
   const senha=$('b-senha').value;
@@ -632,22 +702,171 @@ $('s-comps').addEventListener('click',async e=>{
   const t=turma($('s-turma').value);const al=$('s-aluno').value;const per=+$('s-periodo').value;const n=+b.dataset.n;
   S.estrelas=S.estrelas.filter(x=>!(x.aluno===al&&x.comp===b.dataset.comp&&x.periodo===per));
   if(n)S.estrelas.push({aluno:al,comp:b.dataset.comp,turma:t.id,periodo:per,estrelas:n,data:hoje()});
-  await gravar();renderEstrelas();
+  await gravar();renderEstrelas();renderRelForm();
   document.querySelector(`[data-comp="${b.dataset.comp}"][data-n="${n||1}"]`)?.focus();
 });
 function mover(d){const s=$('s-aluno');const i=s.selectedIndex+d;if(i>=0&&i<s.options.length){s.selectedIndex=i;renderEstrelas();say('s-msg','')}else say('s-msg',d>0?'Esta é a última criança.':'Esta é a primeira criança.')}
 $('s-ant').addEventListener('click',()=>mover(-1));$('s-prox').addEventListener('click',()=>mover(1));
+
+// ---------- Relatório (fase 3) ----------
+$('r-publico').innerHTML=opts(PUBLICOS,'familia');
+let rel=null; // relatório aberto no editor
+const chaveRel=()=>({turma:$('r-turma').value,aluno:$('r-aluno').value,periodo:+$('r-periodo').value,publico:$('r-publico').value});
+const acharRel=k=>S.relatorios.find(r=>r.turma===k.turma&&r.aluno===k.aluno&&r.periodo===k.periodo&&r.publico===k.publico);
+const primeiro=n=>String(n).trim().split(/\s+/)[0];
+function estrelasDe(t,al,per){return t.competencias.map(c=>({c,n:nota(al,c.id,per)?.estrelas||0}))}
+
+function renderRelForm(){
+  const t=turma($('r-turma').value);
+  $('r-semturma').hidden=!!t;$('r-form').hidden=!t;if(!t){$('r-editor').hidden=true;return}
+  const nomes=NOMES_PERIODO[t.periodo]||NOMES_PERIODO.semestral;
+  const per=Math.min(+($('r-periodo').dataset.t===t.id?$('r-periodo').value:t.periodoAtual)||0,nomes.length-1);
+  $('r-periodo').innerHTML=nomes.map((n,i)=>`<option value="${i}"${i===per?' selected':''}>${esc(n)} de ${esc(t.ano)}</option>`).join('');$('r-periodo').dataset.t=t.id;
+  const prev=$('r-aluno').value;
+  $('r-aluno').innerHTML=t.alunos.map(a=>`<option value="${a.id}">${esc(a.nome)}</option>`).join('');
+  if(prev&&t.alunos.some(a=>a.id===prev))$('r-aluno').value=prev;
+  const pub=$('r-publico').value;const prevE=$('r-estilo').value;
+  const ests=S.estilos.filter(e=>e.publico===pub).concat(S.estilos.filter(e=>e.publico!==pub));
+  $('r-estilo').innerHTML='<option value="">Estilo padrão</option>'+ests.map(e=>`<option value="${e.id}">${esc(e.nome)}</option>`).join('');
+  if(prevE&&ests.some(e=>e.id===prevE))$('r-estilo').value=prevE;else if(ests[0]&&ests[0].publico===pub)$('r-estilo').value=ests[0].id;
+  if($('r-de').dataset.k!==`${t.id}-${per}`){const [a,b]=intervaloPeriodo(t.periodo,per,t.ano);$('r-de').value=a;$('r-ate').value=b;$('r-de').dataset.k=`${t.id}-${per}`}
+  const al=$('r-aluno').value;
+  if(!al){$('r-estrelas').innerHTML='<p class="hint">Adicione alunos em "Turmas e alunos".</p>';$('r-resumo').textContent='';return}
+  const an=anotPeriodo(al);const es=estrelasDe(t,al,per).filter(x=>x.n);
+  $('r-resumo').textContent=`${an.length} anotação(ões) entre as datas escolhidas e ${es.length} de ${t.competencias.length} competência(s) com estrelas.`;
+  const areas=AREAS[t.etapa];
+  $('r-estrelas').innerHTML=Object.entries(areas).map(([k,v])=>{const cs=t.competencias.filter(c=>c.area===k);if(!cs.length)return '';
+    return `<h3 class="area" style="font-size:15px">${esc(v)}</h3>`+cs.map(c=>{const n=nota(al,c.id,per)?.estrelas||0;
+      return `<div class="comp"><span class="nm">${esc(c.nome)}</span><span class="stars" role="group" aria-label="${esc(c.nome)}">${[1,2,3,4].map(i=>`<button type="button" class="${i<=n?'on':''}" data-rcomp="${c.id}" data-n="${i}" aria-pressed="${i===n}" aria-label="${i} estrela(s): ${esc(ESTRELAS[i])}" title="${esc(ESTRELAS[i])}">★</button>`).join('')}<span class="lbl">${n?esc(ESTRELAS[n]):'Não avaliado'}</span>${n?`<button type="button" class="clr" data-rcomp="${c.id}" data-n="0">limpar</button>`:''}</span></div>`}).join('')}).join('');
+  // Abre rascunho salvo, se houver
+  const salvo=acharRel(chaveRel());
+  if(salvo&&(!rel||rel.id!==salvo.id)){rel=salvo;renderEditor()}
+  else if(!salvo&&rel&&!(rel.turma===t.id&&rel.aluno===al&&rel.periodo===per&&rel.publico===pub)){rel=null;$('r-editor').hidden=true;$('r-previa').hidden=true}
+  if(rel)avisoMudou();
+}
+function anotPeriodo(al){const de=$('r-de').value||'0000',ate=$('r-ate').value||'9999';return S.anotacoes.filter(x=>x.alunos.includes(al)&&x.data>=de&&x.data<=ate).sort((a,b)=>a.data.localeCompare(b.data))}
+['r-turma','r-periodo','r-aluno','r-publico','r-estilo'].forEach(id=>$(id).addEventListener('change',()=>{say('r-msg','');renderRelForm()}));
+['r-de','r-ate'].forEach(id=>$(id).addEventListener('change',renderRelForm));
+$('r-estrelas').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-rcomp]');if(!b)return;
+  const t=turma($('r-turma').value);const al=$('r-aluno').value;const per=+$('r-periodo').value;const n=+b.dataset.n;
+  S.estrelas=S.estrelas.filter(x=>!(x.aluno===al&&x.comp===b.dataset.rcomp&&x.periodo===per));
+  if(n)S.estrelas.push({aluno:al,comp:b.dataset.rcomp,turma:t.id,periodo:per,estrelas:n,data:hoje()});
+  await gravar();renderRelForm();renderEstrelas();
+  document.querySelector(`[data-rcomp="${b.dataset.rcomp}"][data-n="${n||1}"]`)?.focus();
+  if(rel&&!$('r-previa').hidden)renderDoc();
+});
+
+// Monta os dados anonimizados para a IA: a criança vira [CRIANÇA], os outros alunos viram [COLEGA].
+function anonimizar(texto,alunoId){
+  let t=texto;const lista=todosAlunos().sort((a,b)=>(b.id===alunoId)-(a.id===alunoId)||b.nome.length-a.nome.length);
+  for(const a of lista){const marca=a.id===alunoId?'[CRIANÇA]':'[COLEGA]';
+    const partes=[a.nome,...a.nome.split(/\s+/).filter(w=>w.length>=3)];
+    for(const w of partes)t=t.replace(new RegExp(`(?<![A-Za-zÀ-ÿ\\[])${escRe(w)}(?![A-Za-zÀ-ÿ])`,'gi'),marca)}
+  return mascarar(t).texto;
+}
+function montarDados(t,al,per){
+  const fontes={};let n=0,e=0;
+  const areas=Object.entries(AREAS[t.etapa]).map(([k,v])=>({id:k,nome:v,
+    anotacoes:anotPeriodo(al).filter(x=>x.area===k).map(x=>{const id='n'+(++n);fontes[id]={tipo:'anot',id:x.id};return {id,data:x.data,texto:anonimizar(x.texto,al)}}),
+    estrelas:t.competencias.filter(c=>c.area===k).map(c=>({c,niv:nota(al,c.id,per)?.estrelas||0})).filter(x=>x.niv).map(x=>{const id='e'+(++e);fontes[id]={tipo:'estrela',comp:x.c.id};return {id,nome:anonimizar(x.c.nome,al),rotulo:ESTRELAS[x.niv]}})}));
+  return {areas,fontes};
+}
+$('r-gerar').addEventListener('click',async()=>{
+  const t=turma($('r-turma').value);const al=$('r-aluno').value;if(!t||!al)return;
+  const per=+$('r-periodo').value;const aluno=t.alunos.find(a=>a.id===al);
+  const {areas,fontes}=montarDados(t,al,per);
+  if(!areas.some(a=>a.anotacoes.length||a.estrelas.length)){say('r-msg','Não há anotações nem estrelas para esta criança neste período.','err');return}
+  if(acharRel(chaveRel())&&!confirm('Já existe um rascunho para esta criança, período e público. Gerar de novo substitui o texto (as edições se perdem). Continuar?'))return;
+  const est=S.estilos.find(x=>x.id===$('r-estilo').value);
+  const periodo=`${(NOMES_PERIODO[t.periodo]||[])[per]||''} de ${t.ano}`;
+  $('r-gerar').disabled=true;const t0=Date.now();const tk=setInterval(()=>say('r-msg',`Escrevendo o rascunho... ${Math.round((Date.now()-t0)/1000)} s`),1000);
+  try{
+    const v=await api('/api/relatorio',{etapa:t.etapa,publico:$('r-publico').value,pronome:aluno.pronome,periodo,areas,guia:est?.guia||null});
+    const snap=Object.fromEntries(t.competencias.map(c=>[c.id,nota(al,c.id,per)?.estrelas||0]));
+    const novo={id:uid(),...chaveRel(),estilo:est?.id||'',de:$('r-de').value,ate:$('r-ate').value,periodoNome:periodo,conteudo:{abertura:v.abertura,secoes:v.secoes,fechamento:v.fechamento,alertas:v.alertas},fontes,dadosChecagem:{areas,guia:est?.guia||null},snap,modo:v._modo,criado:new Date().toISOString()};
+    S.relatorios=S.relatorios.filter(r=>!(r.turma===novo.turma&&r.aluno===novo.aluno&&r.periodo===novo.periodo&&r.publico===novo.publico));
+    S.relatorios.push(novo);await gravar();rel=novo;renderEditor();say('r-msg','Rascunho pronto. Revise abaixo.','ok');
+    $('r-editor').scrollIntoView({behavior:'smooth'});
+  }catch(err){say('r-msg',err.message,'err')}
+  finally{clearInterval(tk);$('r-gerar').disabled=false}
+});
+
+// Editor
+const comNome=(txt,aluno)=>String(txt||'').replace(/\[CRIANÇA\]/g,primeiro(aluno.nome)).replace(/\[COLEGA\]/g,'um colega');
+function fontesHTML(p){
+  const t=turma(rel.turma);
+  const fs=(p.fontes||[]).map(f=>{const x=rel.fontes[f];if(!x)return '';
+    if(x.tipo==='anot'){const a=S.anotacoes.find(y=>y.id===x.id);return a?`<span title="${esc(a.texto)}">📝 ${fmt(a.data)}: ${esc(a.texto.slice(0,70))}${a.texto.length>70?'…':''}</span>`:''}
+    const c=t?.competencias.find(y=>y.id===x.comp);return c?`<span>★ ${esc(c.nome)}</span>`:''}).join('');
+  return fs||'<span class="sem">Sem anotação de origem</span>';
+}
+function renderEditor(){
+  if(!rel)return;const t=turma(rel.turma);const aluno=t?.alunos.find(a=>a.id===rel.aluno);if(!aluno){$('r-editor').hidden=true;return}
+  const c=rel.conteudo;
+  const par=(p,path,rot)=>`<div class="par"><textarea data-path="${path}" aria-label="${esc(rot)}">${esc(comNome(p.texto,aluno))}</textarea>${path.startsWith('s')?`<div class="fontes">${fontesHTML(p)}</div>`:''}</div>`;
+  $('r-texto').innerHTML=`<h3>Abertura</h3>${par(c.abertura,'abertura','Abertura')}`+
+    c.secoes.map((s,i)=>`<div class="sec"><input type="text" class="tit" data-tit="${i}" value="${esc(s.titulo)}" aria-label="Título da seção">${s.paragrafos.map((p,j)=>par(p,`s${i}.${j}`,s.titulo)).join('')}</div>`).join('')+
+    `<h3>Fechamento</h3>${par(c.fechamento,'fechamento','Fechamento')}`;
+  $('r-modo').hidden=rel.modo!=='teste';$('r-modo').textContent='Modo teste: o modelo de IA atual é gratuito. As anotações foram enviadas sem nomes.';
+  $('r-editor').hidden=false;
+  $('r-texto').querySelectorAll('textarea').forEach(cresce);
+  checar();avisoMudou();
+}
+function cresce(ta){ta.style.height='auto';ta.style.height=ta.scrollHeight+4+'px'}
+let tmr=null;
+$('r-texto').addEventListener('input',e=>{
+  const t=turma(rel.turma);const aluno=t.alunos.find(a=>a.id===rel.aluno);const nm=primeiro(aluno.nome);
+  // Guarda com [CRIANÇA] no lugar do nome, para trocar de criança/nome sem estragar o texto
+  const volta=v=>v.replace(new RegExp(`(?<![A-Za-zÀ-ÿ])${escRe(nm)}(?![A-Za-zÀ-ÿ])`,'g'),'[CRIANÇA]');
+  if(e.target.dataset.tit!=null)rel.conteudo.secoes[+e.target.dataset.tit].titulo=e.target.value;
+  else if(e.target.dataset.path){const p=e.target.dataset.path;const v=volta(e.target.value);cresce(e.target);
+    if(p==='abertura'||p==='fechamento')rel.conteudo[p].texto=v;else{const [i,j]=p.slice(1).split('.').map(Number);rel.conteudo.secoes[i].paragrafos[j].texto=v}}
+  clearTimeout(tmr);tmr=setTimeout(async()=>{rel.atualizado=new Date().toISOString();await gravar();checar();say('r-msg2','Alterações salvas neste aparelho.','ok')},600);
+});
+function checar(){
+  const al=checarRelatorio(rel.conteudo,rel.dadosChecagem).map(a=>a.msg);
+  const ia=(rel.conteudo.alertas||[]).map(a=>a.replace(/\[CRIANÇA\]/g,'a criança'));
+  const todos=[...al,...ia];
+  $('r-alertas').hidden=!todos.length;
+  $('r-alertas').innerHTML=todos.length?`<b>Confira antes de entregar:</b><ul>${todos.slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+}
+function avisoMudou(){
+  if(!rel)return;const t=turma(rel.turma);
+  const mud=t.competencias.filter(c=>(nota(rel.aluno,c.id,rel.periodo)?.estrelas||0)!==(rel.snap?.[c.id]||0)).map(c=>c.nome);
+  $('r-mudou').hidden=!mud.length;
+  $('r-mudou').innerHTML=mud.length?`<b>Você alterou estrelas depois de gerar o texto</b> (${esc(mud.slice(0,4).join('; '))}${mud.length>4?'…':''}). O quadro já está atualizado; revise os parágrafos dessas áreas ou gere de novo.`:'';
+}
+
+// Documento final
+function renderDoc(){
+  const t=turma(rel.turma);const aluno=t.alunos.find(a=>a.id===rel.aluno);const c=rel.conteudo;
+  const P=x=>x&&x.texto?`<p>${esc(comNome(x.texto,aluno))}</p>`:'';
+  const quadro=$('r-quadro').checked?(()=>{const linhas=t.competencias.map(cp=>({cp,n:nota(aluno.id,cp.id,rel.periodo)?.estrelas||0})).filter(x=>x.n);
+    if(!linhas.length)return '';const ar=AREAS[t.etapa];
+    return `<h2>Acompanhamento por competência</h2><table><tr><th>Área</th><th>Competência</th><th>Nível</th></tr>${linhas.map(x=>`<tr><td>${esc(ar[x.cp.area]||'')}</td><td>${esc(x.cp.nome)}</td><td class="st">${'★'.repeat(x.n)}${'☆'.repeat(4-x.n)} <span style="color:#1b2030">${esc(ESTRELAS[x.n])}</span></td></tr>`).join('')}</table><p style="font-size:13px;color:#4a5266">Escala: ${Object.entries(ESTRELAS).map(([n,v])=>`${'★'.repeat(+n)} ${v}`).join(' · ')}. Descreve o processo de cada criança, sem comparação entre crianças.</p>`})():'';
+  $('r-doc').innerHTML=`<h1>Relatório descritivo individual</h1><p class="meta"><b>${esc(aluno.nome)}</b> · ${esc(t.nome)} · ${esc(rel.periodoNome)}${rel.publico==='familia'?' · Para a família':''}</p>${P(c.abertura)}${c.secoes.map(s=>`<h2>${esc(s.titulo)}</h2>${s.paragrafos.map(P).join('')}`).join('')}${quadro}${P(c.fechamento)}<div class="ass"><div>${esc(t.professora||'Professora')}</div><div>Data: ____/____/______</div></div>`;
+}
+$('r-ver').addEventListener('click',()=>{renderDoc();$('r-previa').hidden=false;$('r-previa').scrollIntoView({behavior:'smooth'})});
+$('r-quadro').addEventListener('change',()=>{if(rel&&!$('r-previa').hidden)renderDoc()});
+$('r-fechar').addEventListener('click',()=>$('r-previa').hidden=true);
+$('r-imprimir').addEventListener('click',()=>window.print());
+$('r-copiar').addEventListener('click',async()=>{
+  renderDoc();const html=$('r-doc').innerHTML,txt=$('r-doc').innerText;
+  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]);say('r-msg2','Copiado com formatação. Cole no Word ou no Google Docs.','ok')}
+  catch{try{await navigator.clipboard.writeText(txt);say('r-msg2','Copiado como texto simples.','ok')}catch{say('r-msg2','Não consegui copiar. Use "Visualizar e imprimir".','err')}}
+});
 
 // ---------- Render geral ----------
 function render(){
   const tem=S.turmas.length>0;
   const tOpts=S.turmas.map(t=>`<option value="${t.id}">${esc(t.nome)} · ${esc(ETAPAS[t.etapa])}</option>`).join('');
   const prevA=S.ultimaTurma&&turma(S.ultimaTurma)?S.ultimaTurma:S.turmas[0]?.id;const prevT=$('t-sel').value;
-  $('a-turma').innerHTML=tOpts;$('t-sel').innerHTML=tOpts;$('s-turma').innerHTML=tOpts;
-  if(prevA){$('a-turma').value=prevA;$('s-turma').value=prevA}if(prevT&&turma(prevT))$('t-sel').value=prevT;
+  $('a-turma').innerHTML=tOpts;$('t-sel').innerHTML=tOpts;$('s-turma').innerHTML=tOpts;$('r-turma').innerHTML=tOpts;
+  if(prevA){$('a-turma').value=prevA;$('s-turma').value=prevA;$('r-turma').value=prevA}if(prevT&&turma(prevT))$('t-sel').value=prevT;
   $('semturma').hidden=tem;$('anotform').hidden=!tem;$('t-painel').hidden=!tem;
   if(tem){renderAnotForm();renderAlunos()}else{$('v-aluno').innerHTML='';renderLista()}
-  renderEstilos();renderEstrelas();infoBackup();lembrete();
+  renderEstilos();renderEstrelas();renderRelForm();infoBackup();lembrete();
 }
 S={...VAZIO(),...await ler()};S.turmas.forEach(garantir);
 navigator.storage?.persist?.();
